@@ -9,7 +9,7 @@ const split = (text: string) => {
 };
 ---
 
-<section class="works bleed" aria-labelledby="works-title">
+<section id="works" class="works bleed" aria-labelledby="works-title">
 	<header class="intro">
 		<h2 id="works-title">Selected Works</h2>
 	</header>
@@ -175,7 +175,7 @@ const split = (text: string) => {
 		flex-direction: column;
 		justify-content: space-between;
 		gap: var(--space-8);
-		padding-block: calc(var(--space-16) * 1.25);
+		padding-block: var(--space-12);
 	}
 	.col-info {
 		padding-inline-end: var(--space-8);
@@ -286,8 +286,8 @@ const split = (text: string) => {
 	.card {
 		position: relative;
 		inline-size: 100%;
-		max-inline-size: 30rem;
-		aspect-ratio: 3 / 4;
+		max-inline-size: 27rem;
+		aspect-ratio: 4 / 5;
 		container-type: inline-size;
 		color: #fff;
 		touch-action: pan-y;
@@ -598,21 +598,50 @@ const split = (text: string) => {
 </style>
 
 <style is:global>
-	/* Full-screen circle that grows out of the card before opening the project page. */
+	/* Opening transition: the card folds into a shaded sphere that grows toward the viewer
+	   until it fills the screen. Built by openProject() in the script below. */
 	.project-opener {
 		position: fixed;
 		inset: 0;
 		z-index: 2147483000;
-		background: #17181b;
 		pointer-events: none;
+		overflow: clip;
 	}
-	.project-opener::after {
+	.opener-sphere {
+		position: absolute;
+		overflow: clip;
+		background: #17181b;
+		transform-origin: center;
+		will-change: transform;
+	}
+	/* Soft light inside the sphere. */
+	.opener-sphere::before {
 		content: '';
 		position: absolute;
 		inset: 0;
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-		opacity: 0.35;
-		mix-blend-mode: overlay;
+		background:
+			radial-gradient(35% 30% at 50% 40%, rgb(255 255 255 / 0.18), transparent 75%),
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+		background-blend-mode: normal, overlay;
+		opacity: 0.9;
+	}
+	/* Sphere shading: a specular highlight top-left, a darkening rim and a thin edge light. */
+	.opener-shade {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background:
+			radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.08) 18%, transparent 42%),
+			radial-gradient(circle at 50% 50%, transparent 48%, rgb(0 0 0 / 0.45) 74%, rgb(0 0 0 / 0.85) 100%);
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+		opacity: 0;
+	}
+	/* Copy of the card's words; moves toward the viewer in 3D while the sphere grows. */
+	.opener-content {
+		position: absolute;
+		container-type: inline-size;
+		transform-origin: center;
+		will-change: transform, opacity, filter;
 	}
 </style>
 
@@ -621,7 +650,7 @@ const split = (text: string) => {
 
 	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const root = document.documentElement;
-	const HOLD_MS = 800;
+	const HOLD_MS = 1400;
 	const ease = [0.16, 1, 0.3, 1] as const;
 
 	// Reveal each row once: the card uncovers from the bottom, then its words and the text fade up.
@@ -658,30 +687,114 @@ const split = (text: string) => {
 		});
 	};
 
-	// Grows a grainy circle from the card until it covers the screen, then opens the project page.
-	const openProject = (card: HTMLElement, href: string) => {
+	// Opens a project page with a 3D sphere transition: the card's rectangle rounds into a shaded sphere
+	// that keeps growing past the screen edges while its words drift toward the viewer, then the page
+	// navigates on the matching dark screen.
+	const openProject = async (card: HTMLElement, href: string) => {
 		if (reduced) {
 			window.location.href = href;
 			return;
 		}
-		const rect = card.getBoundingClientRect();
-		const x = rect.left + rect.width / 2;
-		const y = rect.top + rect.height / 2;
-		const start = Math.min(rect.width, rect.height) / 2;
-		const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+		const surface = card.querySelector<HTMLElement>('.surface')!;
+		const content = card.querySelector<HTMLElement>('.content')!;
+		const faces = card.querySelector<HTMLElement>('[data-faces]')!;
+		const rect = surface.getBoundingClientRect();
+		const contentRect = content.getBoundingClientRect();
+
+		const cx = rect.left + rect.width / 2;
+		const cy = rect.top + rect.height / 2;
+		// Radius that reaches the farthest screen corner from the card centre.
+		const radius = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) * 1.05;
+		const size = radius * 2;
+		const sx = rect.width / size;
+		const sy = rect.height / size;
+		const ball = Math.min(rect.width, rect.height) / size;
 
 		const opener = document.createElement('div');
 		opener.className = 'project-opener';
 		opener.setAttribute('aria-hidden', 'true');
-		document.body.append(opener);
 
-		animate(
-			opener,
-			{ clipPath: [`circle(${start}px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
-			{ duration: 0.9, ease: [0.76, 0, 0.24, 1] },
-		).then(() => {
-			window.location.href = href;
+		const sphere = document.createElement('div');
+		sphere.className = 'opener-sphere';
+		Object.assign(sphere.style, {
+			left: `${cx - radius}px`,
+			top: `${cy - radius}px`,
+			width: `${size}px`,
+			height: `${size}px`,
+			transform: `scale(${sx}, ${sy})`,
 		});
+		const shade = document.createElement('span');
+		shade.className = 'opener-shade';
+		sphere.append(shade);
+
+		// The copy reuses the card's scoped styles: same class and the same Astro scope attribute.
+		const words = document.createElement('div');
+		words.className = 'opener-content card';
+		for (const name of card.getAttributeNames()) {
+			if (name.startsWith('data-astro-cid')) words.setAttribute(name, '');
+		}
+		Object.assign(words.style, {
+			position: 'absolute',
+			left: `${contentRect.left}px`,
+			top: `${contentRect.top}px`,
+			width: `${contentRect.width}px`,
+			height: `${contentRect.height}px`,
+			aspectRatio: 'auto',
+			maxInlineSize: 'none',
+		});
+		const facesCopy = faces.cloneNode(true) as HTMLElement;
+		facesCopy.style.filter = '';
+		facesCopy.style.opacity = '1';
+		words.append(facesCopy);
+
+		opener.append(sphere, words);
+		document.body.append(opener);
+		card.style.visibility = 'hidden';
+
+		// One continuous motion driven by a single progress value, so there is no pause between phases.
+		// The scale grows exponentially: equal time gives equal *relative* growth, which the eye reads as
+		// a steady, natural expansion instead of a slow start followed by a sudden burst.
+		const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+		const range = (v: number, from: number, to: number) => clamp01((v - from) / (to - from));
+		const smooth = (t: number) => t * t * (3 - 2 * t);
+		const mix = (from: number, to: number, t: number) => from + (to - from) * t;
+
+		await animate(0, 1, {
+			duration: 1.6,
+			ease: [0.45, 0, 0.2, 1],
+			onUpdate: (p) => {
+				// Rounding: the rectangle eases into a circle during the first quarter.
+				const round = smooth(range(p, 0, 0.28));
+				const baseX = mix(sx, ball, round);
+				const baseY = mix(sy, ball, round);
+				// Growth: from the ball size to full size, exponential in scale.
+				const grow = range(p, 0.08, 1);
+				const factor = Math.pow(1 / ball, grow);
+				sphere.style.transform = `scale(${Math.min(1, baseX * factor)}, ${Math.min(1, baseY * factor)})`;
+				sphere.style.borderRadius = `${round * 50}%`;
+
+				// Shading shows the sphere while it is small and dissolves before it fills the screen.
+				shade.style.opacity = String(smooth(range(p, 0, 0.2)) * (1 - smooth(range(p, 0.5, 0.85))));
+
+				// Words drift toward the viewer much slower than the sphere grows, then soften away.
+				const depth = smooth(range(p, 0.1, 1));
+				const fade = smooth(range(p, 0.45, 0.8));
+				words.style.transform = `perspective(1000px) translateZ(${depth * 420}px) scale(${mix(1, 0.94, round)})`;
+				words.style.opacity = String(1 - fade);
+				words.style.filter = `blur(${fade * 10}px)`;
+			},
+		});
+
+		// Tells the project page to continue the transition from a dark screen.
+		try {
+			sessionStorage.setItem('project-arrival', '1');
+		} catch {
+			// Without storage the project page simply appears without the hand-over.
+		}
+
+		// Let the fully covered screen rest for a moment before the new page replaces it.
+		await new Promise((resolve) => setTimeout(resolve, 60));
+		window.location.href = href;
 	};
 
 	// Coming back with the browser's back button restores this page from cache: clear the circle.
@@ -846,6 +959,7 @@ const split = (text: string) => {
 			row.removeAttribute('data-holding');
 			row.dataset.cursorLabel = 'Hold to open';
 			holdLabel.textContent = 'Hold to open';
+			card.style.visibility = '';
 			setProgress(0);
 		});
 		card.addEventListener('contextmenu', (event) => event.preventDefault());

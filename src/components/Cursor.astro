@@ -158,8 +158,15 @@
 		// Re-reads the element under the pointer. Also exported as an event so pages can refresh
 		// the label after changing data-cursor-label (for example "Opening").
 		const update = () => {
-			const overInteractive = !!target?.closest(interactive);
-			const host = overInteractive ? null : target?.closest<HTMLElement>('[data-cursor-label]');
+			// A link or button only shows a label if it carries data-cursor-label itself; links inside a
+			// labelled area (like a project row) keep the normal hover cursor.
+			const control = target?.closest<HTMLElement>(interactive);
+			const host = control
+				? control.matches('[data-cursor-label]')
+					? control
+					: null
+				: target?.closest<HTMLElement>('[data-cursor-label]');
+			const overInteractive = !!control && !host;
 			root.toggleAttribute('data-cursor-hover', overInteractive);
 			if (host) {
 				const value = host.dataset.cursorLabel ?? '';

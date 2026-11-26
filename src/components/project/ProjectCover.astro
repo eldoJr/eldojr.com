@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+	image: ImageMetadata;
+	alt: string;
+}
+
+const { image, alt } = Astro.props;
+---
+
+<figure class="cover bleed">
+	<div class="frame" style={`aspect-ratio: ${image.width} / ${image.height}`}>
+		<Image
+			src={image}
+			{alt}
+			widths={[800, 1280, 1920, 2560]}
+			sizes="(min-width: 72rem) 72rem, 100vw"
+			class="shot"
+		/>
+	</div>
+</figure>
+
+<style>
+	.cover {
+		margin-block: 0;
+		padding: var(--space-8) var(--page-inset);
+		view-timeline: --cover block;
+	}
+	/* Uses the screenshot's own aspect ratio (set inline), so the whole image is always visible. */
+	.frame {
+		overflow: clip;
+		inline-size: 100%;
+		max-inline-size: 72rem;
+		margin-inline: auto;
+		background: var(--color-project);
+	}
+	/* The class is set on Astro's <Image> output, so it is reached through :global. */
+	.frame :global(.shot) {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: contain;
+	}
+
+	/* The frame opens from a slightly inset, rounded shape as it scrolls in and ends fully uncovered. */
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			@keyframes open-frame {
+				from {
+					clip-path: inset(4% 6% round 1.5rem);
+				}
+				to {
+					clip-path: inset(0 0 round 0);
+				}
+			}
+			.frame {
+				animation: open-frame linear both;
+				animation-timeline: --cover;
+				animation-range: entry 0% cover 45%;
+			}
+		}
+	}
+</style>

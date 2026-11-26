@@ -1,0 +1,114 @@
+---
+interface Props {
+	eyebrow: string;
+	heading: string;
+	lead: string;
+	summary: string;
+}
+
+const { eyebrow, heading, lead, summary } = Astro.props;
+const lines = heading.split('\n');
+---
+
+<section class="intro bleed" aria-labelledby="project-title">
+	<div class="cols">
+		<div class="col title">
+			<p class="eyebrow" data-reveal>{eyebrow}</p>
+			<h1 id="project-title" data-heading>
+				{
+					lines.map((line, i) => (
+						<span class="line">
+							<span class="line-inner" style={`--i:${i}`}>{line}</span>
+						</span>
+					))
+				}
+			</h1>
+		</div>
+		<div class="col copy">
+			<p class="lead" data-reveal>{lead}</p>
+			<p class="summary" data-reveal>{summary}</p>
+		</div>
+	</div>
+</section>
+
+<style>
+	.cols {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		padding-inline: var(--page-inset);
+	}
+	.col {
+		padding-block: clamp(var(--space-12), 8vw, 7rem);
+	}
+	.title {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding-inline-end: var(--space-8);
+	}
+	.copy {
+		padding-inline-start: var(--space-8);
+		border-inline-start: 1px solid var(--color-line);
+	}
+	.eyebrow {
+		margin: 0 0 var(--space-4);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+	}
+	h1 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: clamp(2.75rem, 1rem + 4.6vw, 5.25rem);
+		line-height: 1;
+		letter-spacing: -0.02em;
+	}
+	.line {
+		display: block;
+		overflow: clip;
+		padding-block: 0.04em;
+	}
+	.line-inner {
+		display: inline-block;
+	}
+	.lead {
+		margin: 0;
+		max-inline-size: 44ch;
+		font-size: clamp(1.0625rem, 0.9rem + 0.5vw, 1.3125rem);
+		line-height: 1.55;
+		text-wrap: pretty;
+	}
+	.summary {
+		margin: var(--space-6) 0 0;
+		max-inline-size: 56ch;
+		font-size: 0.9375rem;
+		line-height: 1.7;
+		color: var(--color-text-muted);
+		text-wrap: pretty;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		/* Uses transform (not translate) because the script animates transform. */
+		:global(.js) .line-inner {
+			transform: translateY(105%);
+		}
+	}
+
+	@media (max-width: 47.99rem) {
+		.cols {
+			grid-template-columns: 1fr;
+		}
+		.title,
+		.copy {
+			padding-inline: 0;
+		}
+		.title {
+			padding-block-end: var(--space-8);
+		}
+		.copy {
+			padding-block-start: var(--space-8);
+			border-inline-start: 0;
+			border-block-start: 1px solid var(--color-line);
+		}
+	}
+</style>

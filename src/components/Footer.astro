@@ -1,14 +1,270 @@
 ---
-import { site } from '../data/site';
+import { socials, footer } from '../data/site';
+
+const year = new Date().getFullYear();
+const actions = [
+	{ label: 'Email', href: `mailto:${socials.email}`, external: false, copy: socials.email },
+	{ label: 'LinkedIn', href: socials.linkedin.href, external: true },
+	{ label: 'Resume', href: '/resume.pdf', external: true },
+];
 ---
 
-<footer class="container">
-	<p>&copy; {new Date().getFullYear()} {site.name}</p>
+<footer class="footer bleed" id="contact">
+	<div class="cta">
+		<h2 data-f-reveal>{footer.heading}</h2>
+		<p class="sub" data-f-reveal>{footer.subheading}</p>
+
+		<ul class="actions" data-f-reveal>
+			{
+				actions.map((action) => (
+					<li>
+						<a
+							class="action"
+							href={action.href}
+							data-copy={action.copy}
+							{...(action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+						>
+							<span class="mask">
+								<span class="roll" data-label={action.label}>{action.label}</span>
+							</span>
+							{action.external && <span class="sr-only"> (opens in a new tab)</span>}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+		<p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+	</div>
+
+	<p class="credit">&copy; {year} {footer.name}. {footer.credit}</p>
+
+	<div class="bar">
+		<p class="clock">
+			<span>{footer.location}</span>, <time data-clock data-zone={footer.timeZone}></time>
+		</p>
+		<a href="#top" class="top" data-back-to-top>
+			Back to top <span class="arrow" aria-hidden="true">↑</span>
+		</a>
+	</div>
 </footer>
 
 <style>
-	footer {
-		padding-block: 2rem;
-		color: var(--color-muted);
+	.footer {
+		margin-block-start: calc(var(--space-16) * 1.5);
+		text-align: center;
+	}
+
+	/* ---------- Call to action ---------- */
+	.cta {
+		display: grid;
+		justify-items: center;
+		padding: var(--space-16) var(--page-inset) calc(var(--space-16) * 1.25);
+	}
+	h2 {
+		margin: 0;
+		font-family: var(--font-accent);
+		font-style: italic;
+		font-weight: 400;
+		font-size: clamp(2.25rem, 1.25rem + 3vw, 3.75rem);
+		line-height: 1.05;
+		letter-spacing: -0.015em;
+		text-wrap: balance;
+	}
+	.sub {
+		margin: var(--space-6) 0 0;
+		max-inline-size: 52ch;
+		font-size: 1rem;
+		text-wrap: balance;
+	}
+	.actions {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 11rem));
+		margin: var(--space-12) 0 0;
+		padding: 0;
+		list-style: none;
+		border: 1px solid var(--color-line);
+	}
+	.actions li + li {
+		border-inline-start: 1px solid var(--color-line);
+	}
+	/* Fill rises from the bottom on hover while the label rolls to a copy of itself. */
+	.action {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		place-items: center;
+		overflow: clip;
+		padding: var(--space-4) var(--space-6);
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: var(--tracking-caps);
+		text-transform: uppercase;
+		text-decoration: none;
+		transition: color var(--duration-base) var(--ease-out);
+	}
+	.action::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: var(--color-text);
+		transform: scaleY(0);
+		transform-origin: bottom;
+		transition: transform var(--duration-base) var(--ease-out);
+	}
+	.action:is(:hover, :focus-visible) {
+		color: var(--color-bg-fade);
+	}
+	.action:is(:hover, :focus-visible)::before {
+		transform: scaleY(1);
+	}
+	.action:focus-visible {
+		outline-offset: -4px;
+		outline-color: var(--color-bg-fade);
+	}
+	/* The mask is exactly one line tall, so only one copy of the label shows at a time. */
+	.mask {
+		display: block;
+		overflow: clip;
+	}
+	.roll {
+		position: relative;
+		display: block;
+	}
+	.roll::after {
+		content: attr(data-label) / '';
+		position: absolute;
+		inset-inline: 0;
+		inset-block-start: 100%;
+	}
+
+	/* ---------- Credit and bottom bar ---------- */
+	.credit {
+		margin: 0;
+		padding: var(--space-8) var(--page-inset);
+		border-block: 1px solid var(--color-line);
+		font-size: 0.875rem;
+		text-wrap: balance;
+	}
+	.bar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--space-4);
+		padding: var(--space-4) var(--page-inset) var(--space-6);
+		font-size: 0.625rem;
+		letter-spacing: var(--tracking-caps);
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+	.clock {
+		margin: 0;
+		font-variant-numeric: tabular-nums;
+	}
+	.top {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4em;
+		padding-block: var(--space-2);
+		text-decoration: none;
+		transition: color var(--duration-fast) ease-out;
+	}
+	.top:is(:hover, :focus-visible) {
+		color: var(--color-text);
+	}
+	.arrow {
+		display: inline-block;
+		transition: translate var(--duration-base) var(--ease-out);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.roll {
+			transition: translate var(--duration-base) var(--ease-out);
+		}
+		.action:is(:hover, :focus-visible) .roll {
+			translate: 0 -100%;
+		}
+		.top:is(:hover, :focus-visible) .arrow {
+			translate: 0 -0.2em;
+		}
+		/* Hidden only when JS can reveal them. */
+		:global(.js) [data-f-reveal] {
+			opacity: 0;
+		}
+	}
+
+	@media (max-width: 47.99rem) {
+		.actions {
+			grid-template-columns: 1fr;
+			inline-size: min(100%, 18rem);
+		}
+		.actions li + li {
+			border-inline-start: 0;
+			border-block-start: 1px solid var(--color-line);
+		}
 	}
 </style>
+
+<script>
+	import { animate, inView, stagger } from 'motion';
+
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const footer = document.querySelector<HTMLElement>('.footer');
+
+	// Live local time, updated on the minute.
+	const clock = document.querySelector<HTMLTimeElement>('[data-clock]');
+	if (clock) {
+		const format = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: clock.dataset.zone });
+		const tick = () => {
+			const now = new Date();
+			clock.textContent = format.format(now);
+			clock.dateTime = now.toISOString();
+			window.setTimeout(tick, 60_000 - (now.getTime() % 60_000));
+		};
+		tick();
+	}
+
+	// Back to top: smooth unless reduced motion; focus moves to the page start for keyboard users.
+	document.querySelector('[data-back-to-top]')?.addEventListener('click', (event) => {
+		event.preventDefault();
+		window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+		const brand = document.querySelector<HTMLElement>('header a');
+		brand?.focus({ preventScroll: true });
+	});
+
+	// Email also copies the address, so it works without a mail app.
+	const status = document.querySelector<HTMLElement>('[data-copy-status]');
+	document.querySelectorAll<HTMLAnchorElement>('[data-copy]').forEach((link) => {
+		link.addEventListener('click', () => {
+			const value = link.dataset.copy;
+			if (!value || !navigator.clipboard) return;
+			navigator.clipboard.writeText(value).then(() => {
+				const roll = link.querySelector<HTMLElement>('.roll');
+				if (!roll) return;
+				const original = roll.dataset.label ?? '';
+				roll.firstChild!.textContent = 'Copied';
+				roll.dataset.label = 'Copied';
+				if (status) status.textContent = `${value} copied to clipboard`;
+				window.setTimeout(() => {
+					roll.firstChild!.textContent = original;
+					roll.dataset.label = original;
+				}, 1600);
+			});
+		});
+	});
+
+	if (footer && !reduced) {
+		const stop = inView(
+			footer,
+			() => {
+				animate(
+					footer.querySelectorAll('[data-f-reveal]'),
+					{ opacity: [0, 1], y: [24, 0] },
+					{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: stagger(0.12) },
+				);
+				stop();
+			},
+			{ amount: 0.3 },
+		);
+	}
+</script>

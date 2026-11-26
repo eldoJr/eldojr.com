@@ -1,0 +1,259 @@
+---
+import { Image } from 'astro:assets';
+import { testimonials, testimonialsHeading } from '../data/testimonials';
+
+const initials = (name: string) =>
+	name
+		.split(' ')
+		.map((part) => part[0])
+		.join('')
+		.slice(0, 2)
+		.toUpperCase();
+const words = testimonialsHeading.split(' ');
+---
+
+<section id="testimonials" class="testimonials bleed" aria-labelledby="testimonials-title">
+	<h2 id="testimonials-title" data-t-heading>
+		{
+			words.map((word, i) => (
+				<>
+					<span class="w">
+						<span style={`--i:${i}`}>{word}</span>
+					</span>{' '}
+				</>
+			))
+		}
+	</h2>
+
+	<div class="band">
+		<ul class="track" tabindex="0" aria-label="Testimonials, scroll sideways" data-cursor-label="Drag" data-t-track>
+			{
+				testimonials.map((item) => (
+					<li class="card" data-t-card>
+						<figure>
+							<blockquote>
+								<p>{item.quote}</p>
+							</blockquote>
+							<figcaption>
+								<span class="who">
+									<span class="name">{item.name}</span>
+									<span class="role">{item.role}</span>
+								</span>
+								<span class="avatar" aria-hidden="true">
+									{item.photo ? <Image src={item.photo} alt="" width={96} height={96} /> : initials(item.name)}
+								</span>
+							</figcaption>
+						</figure>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.testimonials {
+		margin-block-start: calc(var(--space-16) * 1.5);
+	}
+	h2 {
+		max-inline-size: 22ch;
+		margin: 0 auto var(--space-16);
+		padding-inline: var(--page-inset);
+		font-family: var(--font-accent);
+		font-style: italic;
+		font-weight: 400;
+		font-size: clamp(2.25rem, 1.25rem + 3vw, 3.75rem);
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+		text-align: center;
+		text-wrap: balance;
+		box-sizing: content-box;
+	}
+	.w {
+		display: inline-block;
+		overflow: clip;
+		padding-block: 0.08em;
+		margin-block: -0.08em;
+		vertical-align: top;
+	}
+	.w > span {
+		display: inline-block;
+	}
+
+	.band {
+		border-block: 1px solid var(--color-line);
+	}
+	/* Cards start at the page column and run off the right edge; the row scrolls sideways. */
+	.track {
+		display: flex;
+		margin: 0;
+		padding: 0 var(--page-inset);
+		list-style: none;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x proximity;
+		scroll-padding-inline: var(--page-inset);
+		scrollbar-width: none;
+	}
+	.track::-webkit-scrollbar {
+		display: none;
+	}
+	.track:focus-visible {
+		outline: 2px solid CanvasText;
+		outline-offset: -2px;
+	}
+	.track[data-dragging] {
+		scroll-snap-type: none;
+		user-select: none;
+	}
+
+	.card {
+		flex: 0 0 clamp(18rem, 32cqi, 28rem);
+		scroll-snap-align: start;
+		border-inline-end: 1px solid var(--color-line);
+		transition: background-color var(--duration-base) ease-out;
+	}
+	.card:first-child {
+		border-inline-start: 1px solid var(--color-line);
+	}
+	.card:hover {
+		background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+	}
+	figure {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: var(--space-12);
+		block-size: 100%;
+		margin: 0;
+		padding: var(--space-16) var(--space-12) var(--space-12);
+	}
+	blockquote {
+		margin: 0;
+	}
+	blockquote p {
+		margin: 0;
+		font-size: 0.9375rem;
+		line-height: 1.75;
+		text-wrap: pretty;
+	}
+	figcaption {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+	}
+	.who {
+		display: grid;
+		gap: 0.2rem;
+	}
+	.name {
+		font-size: 0.9375rem;
+		font-weight: 500;
+	}
+	.role {
+		font-size: 0.75rem;
+		color: var(--color-text-muted);
+	}
+	.avatar {
+		display: grid;
+		flex: none;
+		place-items: center;
+		overflow: clip;
+		inline-size: 2.5rem;
+		aspect-ratio: 1;
+		border-radius: var(--radius-full);
+		background: var(--color-surface);
+		font-size: 0.75rem;
+		font-weight: 600;
+		transition: scale var(--duration-base) var(--ease-out);
+	}
+	.avatar :global(img) {
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.track {
+			scroll-behavior: smooth;
+		}
+		.track[data-dragging] {
+			scroll-behavior: auto;
+		}
+		.card:hover .avatar {
+			scale: 1.12;
+			transition-timing-function: linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1);
+		}
+		/* The quote's opening line rises slightly as the card is hovered. */
+		blockquote p {
+			transition: translate var(--duration-slow) var(--ease-out);
+		}
+		.card:hover blockquote p {
+			translate: 0 -0.25rem;
+		}
+		/* Cards fade in as they come in from the right edge. */
+		@supports (animation-timeline: view()) {
+			@keyframes card-in {
+				from {
+					opacity: 0.3;
+				}
+			}
+			.card {
+				animation: card-in linear both;
+				animation-timeline: view(inline);
+				animation-range: entry 0% entry 90%;
+			}
+		}
+		/* Hidden only when JS can reveal them. */
+		:global(.js) .w > span {
+			transform: translateY(110%);
+		}
+		:global(.js) figure {
+			opacity: 0;
+		}
+	}
+
+	@media (max-width: 47.99rem) {
+		.card {
+			flex-basis: 85cqi;
+		}
+		figure {
+			padding: var(--space-12) var(--space-6) var(--space-8);
+		}
+	}
+</style>
+
+<script>
+	import { animate, inView, stagger } from 'motion';
+	import { dragScroll } from '../scripts/dragScroll';
+
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const section = document.querySelector<HTMLElement>('#testimonials');
+	const track = section?.querySelector<HTMLElement>('[data-t-track]');
+
+	if (section && track) {
+		dragScroll(track);
+
+		if (!reduced) {
+			const ease = [0.16, 1, 0.3, 1] as const;
+			const stop = inView(
+				section,
+				() => {
+					animate(
+						section.querySelectorAll('[data-t-heading] .w > span'),
+						{ transform: ['translateY(110%)', 'translateY(0%)'] },
+						{ duration: 1, ease, delay: stagger(0.04) },
+					);
+					animate(
+						section.querySelectorAll('[data-t-card] figure'),
+						{ opacity: [0, 1], y: [30, 0] },
+						{ duration: 0.9, ease, delay: stagger(0.1, { startDelay: 0.35 }) },
+					);
+					stop();
+				},
+				{ amount: 0.25 },
+			);
+		}
+	}
+</script>

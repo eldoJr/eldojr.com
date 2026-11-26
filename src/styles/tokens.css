@@ -11,6 +11,7 @@
 	--color-overlay: #f6f6f6;
 	--color-surface: #ebebeb;
 	--color-line: #e3e3e3;
+	--header-glass: rgb(250 250 250 / 0.72);
 
 	/* Typography */
 	--font-body: var(--font-sans);
@@ -34,10 +35,11 @@
 	--space-12: 3rem;
 	--space-16: 4rem;
 	--page-gutter: clamp(1.25rem, 0.5rem + 2.5vw, 2.25rem);
-	--header-height: 5.5rem;
+	--header-height: 4.75rem;
 	--layout-max: 90rem;
-	/* Horizontal inset that keeps content inside --layout-max. Use for padding/inset only (percent of the containing block). */
-	--page-inset: max(var(--page-gutter), calc((100% - var(--layout-max)) / 2));
+	/* Horizontal inset that keeps content inside --layout-max. Measured against the page width
+	   (body is a size container), so it is correct at any nesting depth, including full-bleed bands. */
+	--page-inset: max(var(--page-gutter), calc((100cqi - var(--layout-max)) / 2));
 
 	/* Shape */
 	--radius-full: 999px;
@@ -50,8 +52,13 @@
 	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
+	/* Textures */
+	--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	--color-project: #17181b;
+
 	/* Layers */
 	--z-fixed: 10;
+	--z-header: 100;
 }
 
 :root[data-theme='dark'] {
@@ -64,4 +71,5 @@
 	--color-overlay: #0c0c0c;
 	--color-surface: #1b1b1b;
 	--color-line: #232323;
+	--header-glass: rgb(12 12 12 / 0.68);
 }

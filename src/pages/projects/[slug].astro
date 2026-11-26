@@ -1,37 +1,119 @@
 ---
-// Single project page. Placeholder: the layout gets designed next.
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectNav from '../../components/project/ProjectNav.astro';
+import ProjectIntro from '../../components/project/ProjectIntro.astro';
+import ProjectFacts from '../../components/project/ProjectFacts.astro';
+import ProjectCover from '../../components/project/ProjectCover.astro';
 import { projects, type Project } from '../../data/projects';
 
 export function getStaticPaths() {
-	return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+	return projects.map((project, index) => ({
+		params: { slug: project.slug },
+		props: { project, next: projects[(index + 1) % projects.length] },
+	}));
 }
 
 interface Props {
 	project: Project;
+	next: Project;
 }
 
-const { project } = Astro.props;
+const { project, next } = Astro.props;
+
+const facts = [
+	{ label: 'Role', value: project.role },
+	{ label: 'Approach', value: project.page.approach },
+	{ label: 'Platform', value: project.page.platform },
+	{ label: 'Status', value: project.page.status },
+];
 ---
 
 <BaseLayout title={`${project.title} | Eldo Jr.`} description={project.description}>
-	<!-- Same surface as the card circle, so the opening transition lands on a matching screen. -->
-	<section class="cover bleed">
-		<h1>{project.title}</h1>
-	</section>
+	<!-- Dark screen handed over from the home page sphere; lifts away to reveal the page. -->
+	<div class="arrival" aria-hidden="true" data-arrival-curtain></div>
+	<script is:inline>
+		try {
+			if (
+				sessionStorage.getItem('project-arrival') &&
+				!window.matchMedia('(prefers-reduced-motion: reduce)').matches
+			) {
+				document.documentElement.setAttribute('data-arrival', '');
+			}
+			sessionStorage.removeItem('project-arrival');
+		} catch {
+			// Storage unavailable: the page appears normally.
+		}
+	</script>
+
+	<ProjectNav next={{ title: next.title, href: `/projects/${next.slug}` }} />
+	<ProjectIntro eyebrow={project.page.eyebrow} heading={project.page.heading} lead={project.page.lead} summary={project.description} />
+	<ProjectFacts facts={facts} />
+	<ProjectCover image={project.cover.src} alt={project.cover.alt} />
 </BaseLayout>
 
 <style>
-	.cover {
-		display: grid;
-		place-items: center;
-		min-block-size: 100svh;
-		background: #17181b;
-		color: #fff;
+	/* Reveal targets start hidden only when the script can animate them in. */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.js [data-reveal]) {
+			opacity: 0;
+		}
 	}
-	h1 {
-		margin: 0;
-		font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem);
-		letter-spacing: -0.03em;
+	.arrival {
+		display: none;
+	}
+	:global(html[data-arrival]) .arrival {
+		position: fixed;
+		inset: 0;
+		z-index: 2147483000;
+		display: block;
+		background: var(--color-project);
+	}
+	:global(html[data-arrival]) .arrival::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image: var(--grain);
+		opacity: 0.35;
+		mix-blend-mode: overlay;
 	}
 </style>
+
+<script>
+	import { animate, stagger } from 'motion';
+
+	const root = document.documentElement;
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const ease = [0.16, 1, 0.3, 1] as const;
+	const curtain = document.querySelector<HTMLElement>('[data-arrival-curtain]');
+
+	const reveal = (delay = 0) => {
+		if (reduced) return;
+		animate(
+			document.querySelectorAll('[data-heading] .line-inner'),
+			{ transform: ['translateY(105%)', 'translateY(0%)'] },
+			{ duration: 1.1, ease, delay: stagger(0.1, { startDelay: delay + 0.1 }) },
+		);
+		animate(
+			document.querySelectorAll('[data-reveal]'),
+			{ opacity: [0, 1], transform: ['translateY(14px)', 'translateY(0px)'] },
+			{ duration: 0.9, ease, delay: stagger(0.07, { startDelay: delay }) },
+		);
+		animate(
+			document.querySelectorAll('[data-fact]'),
+			{ opacity: [0, 1], transform: ['translateY(16px)', 'translateY(0px)'] },
+			{ duration: 0.9, ease, delay: stagger(0.08, { startDelay: delay + 0.35 }) },
+		);
+	};
+
+	if (curtain && root.hasAttribute('data-arrival')) {
+		// The curtain lifts like the top of the sphere rolling away, then the content settles in.
+		animate(
+			curtain,
+			{ clipPath: ['inset(0% 0% 0% 0% round 0px)', 'inset(0% 0% 100% 0% round 0 0 50% 50%)'] },
+			{ duration: 1.1, ease: [0.65, 0, 0.35, 1] },
+		).then(() => root.removeAttribute('data-arrival'));
+		reveal(0.45);
+	} else {
+		reveal();
+	}
+</script>
