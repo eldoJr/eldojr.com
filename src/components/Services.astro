@@ -1,0 +1,140 @@
+---
+import { services } from '../data/site';
+---
+
+<section class="bleed" aria-labelledby="services-title">
+	<h2 id="services-title" class="sr-only">What I do</h2>
+	<ul class="strip" data-services>
+		{
+			services.map((service) => (
+				<li class="cell" data-cell>
+					<span class="tile" aria-hidden="true">
+						<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+							{service.icon === 'design' && (
+								<>
+									<path d="M12 3.5l2.4 2.1 3.2-.2.2 3.2 2.1 2.4-2.1 2.4-.2 3.2-3.2-.2L12 20.5l-2.4-2.1-3.2.2-.2-3.2L4 13.1l2.1-2.4.2-3.2 3.2.2L12 3.5Z" />
+									<circle cx="12" cy="12" r="2.2" />
+								</>
+							)}
+							{service.icon === 'code' && <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />}
+							{service.icon === 'ai' && <path d="M12 3.5v17M4.6 7.75l14.8 8.5M4.6 16.25l14.8-8.5" />}
+						</svg>
+					</span>
+					<div class="copy">
+						<h3>{service.title}</h3>
+						<p>{service.description}</p>
+					</div>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	section {
+		margin-block-start: var(--space-8);
+		border-block: 1px solid var(--color-line);
+	}
+	.strip {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		margin: 0;
+		padding: 0 var(--page-inset);
+		list-style: none;
+	}
+	.cell {
+		position: relative;
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-4);
+		padding: var(--space-8) var(--space-8) var(--space-8) 0;
+		transition: background-color var(--duration-base) ease-out;
+	}
+	.cell + .cell {
+		padding-inline-start: var(--space-8);
+		border-inline-start: 1px solid var(--color-line);
+	}
+	.tile {
+		display: grid;
+		flex: none;
+		place-items: center;
+		inline-size: 2.25rem;
+		aspect-ratio: 1;
+		border-radius: 0.5rem;
+		background: var(--color-surface);
+		color: var(--color-text);
+		transition:
+			background-color var(--duration-fast) ease-out,
+			color var(--duration-fast) ease-out;
+	}
+	h3 {
+		margin: 0;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		line-height: 1.4;
+	}
+	p {
+		margin: var(--space-2) 0 0;
+		max-inline-size: 34ch;
+		font-size: 0.75rem;
+		line-height: 1.7;
+		color: var(--color-text-muted);
+	}
+
+	.cell:hover .tile {
+		background: var(--color-text);
+		color: var(--color-bg-fade);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.tile {
+			transition:
+				background-color var(--duration-fast) ease-out,
+				color var(--duration-fast) ease-out,
+				rotate var(--duration-slow) var(--ease-out),
+				scale var(--duration-slow) var(--ease-out);
+		}
+		.cell:hover .tile {
+			rotate: 90deg;
+			scale: 1.12;
+			transition-timing-function: ease-out, ease-out, linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1), linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1);
+		}
+		/* Hidden only when JS can reveal them. */
+		:global(.js) .cell {
+			opacity: 0;
+		}
+	}
+
+	@media (max-width: 47.99rem) {
+		.strip {
+			grid-template-columns: 1fr;
+		}
+		.cell,
+		.cell + .cell {
+			padding: var(--space-6) 0;
+			border-inline-start: 0;
+		}
+		.cell + .cell {
+			border-block-start: 1px solid var(--color-line);
+		}
+	}
+</style>
+
+<script>
+	import { animate, inView, stagger } from 'motion';
+
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const strip = document.querySelector('[data-services]');
+
+	if (strip && !reduced) {
+		const cells = strip.querySelectorAll('[data-cell]');
+		// Reveal the cells one after another the first time the strip scrolls into view.
+		const stop = inView(
+			strip,
+			() => {
+				animate(cells, { opacity: [0, 1], y: [24, 0] }, { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: stagger(0.12) });
+				stop();
+			},
+			{ amount: 0.4 },
+		);
+	}
+</script>

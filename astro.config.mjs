@@ -34,5 +34,20 @@ export default defineConfig({
 				],
 			},
 		},
+		{
+			provider: fontProviders.local(),
+			name: 'Instrument Serif',
+			cssVariable: '--font-serif',
+			fallbacks: ['Georgia', 'serif'],
+			options: {
+				variants: [
+					{
+						src: ['./src/assets/fonts/InstrumentSerif-Italic.woff2'],
+						weight: 'normal',
+						style: 'italic',
+					},
+				],
+			},
+		},
 	],
 });

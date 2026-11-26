@@ -1,0 +1,37 @@
+---
+// Single project page. Placeholder: the layout gets designed next.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { projects, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+	return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props {
+	project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout title={`${project.title} | Eldo Jr.`} description={project.description}>
+	<!-- Same surface as the card circle, so the opening transition lands on a matching screen. -->
+	<section class="cover bleed">
+		<h1>{project.title}</h1>
+	</section>
+</BaseLayout>
+
+<style>
+	.cover {
+		display: grid;
+		place-items: center;
+		min-block-size: 100svh;
+		background: #17181b;
+		color: #fff;
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+		letter-spacing: -0.03em;
+	}
+</style>

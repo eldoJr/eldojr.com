@@ -59,3 +59,9 @@ a {
 	animation: none;
 	mix-blend-mode: normal;
 }
+
+/* Breaks out of the centred layout column to span the full viewport width. */
+.bleed {
+	inline-size: 100vw;
+	margin-inline: calc(50% - 50vw);
+}

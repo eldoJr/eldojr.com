@@ -1,0 +1,853 @@
+---
+import { projects } from '../data/projects';
+import { tools } from '../data/tools';
+
+// Splits text into lines and words. Every word gets a running index used for staggered reveals.
+const split = (text: string) => {
+	let n = 0;
+	return text.split('\n').map((line) => line.split(' ').map((word) => ({ word, i: n++ })));
+};
+---
+
+<section class="works bleed" aria-labelledby="works-title">
+	<header class="intro">
+		<h2 id="works-title">Selected Works</h2>
+	</header>
+
+	<ol class="list">
+		{
+			projects.map((project) => {
+				// Digits are split from the rest ("24/7" -> "24", "/", "7") so each number can count up.
+				const statTokens = project.stat ? project.stat.value.split(/(\d+)/).filter(Boolean) : [];
+				return (
+					<li class="row" data-row data-href={`/projects/${project.slug}`} data-cursor-label="Hold to open">
+						<div class="cols">
+							<div class="col col-info">
+								<div>
+									<h3>{project.title}</h3>
+									<p>{project.description}</p>
+								</div>
+								<div>
+									<h4>Links</h4>
+									<ul class="links">
+										{project.links.live && (
+											<li>
+												<a href={project.links.live} target="_blank" rel="noopener noreferrer">
+													Live site <span aria-hidden="true">↗</span>
+												</a>
+											</li>
+										)}
+										<li>
+											<a href={project.links.source} target="_blank" rel="noopener noreferrer">
+												Source <span aria-hidden="true">↗</span>
+											</a>
+										</li>
+									</ul>
+								</div>
+							</div>
+
+							<div class="col col-media">
+								<div class="card" data-card>
+									<div class="surface">
+										<div class="media" data-media aria-hidden="true">
+											<span class="spot" />
+											<span class="grain" />
+											<span class="sheen" />
+										</div>
+
+										<div class="content">
+										<svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
+											<filter id={`water-${project.slug}`} x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+												<feTurbulence type="fractalNoise" baseFrequency="0.012 0.035" numOctaves="2" seed="7" data-turbulence />
+												<feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G" data-displace />
+											</filter>
+										</svg>
+										<span class="glass" aria-hidden="true" />
+										<div class="faces" data-faces data-filter={`url(#water-${project.slug})`}>
+											{project.headlines.map((headline, i) => (
+												<p class:list={['face', 'face-headline', { 'face-extra': i > 0 }]} data-face data-pos={i === 0 ? 'active' : 'next'}>
+													{split(headline).map((line) => (
+														<span class="line">
+															{line.map(({ word, i }) => (
+																<>
+																	<span class="w">
+																		<span style={`--i:${i}`}>{word}</span>
+																	</span>{' '}
+																</>
+															))}
+														</span>
+													))}
+												</p>
+											))}
+											{project.stat && (
+												<p class="face face-stat" data-face data-pos="next">
+													<span class="stat-value">
+														{statTokens.map((token, i) => {
+															const isNumber = /^\d+$/.test(token);
+															return (
+																<span class="w">
+																	<span
+																		class:list={{ num: isNumber }}
+																		style={`--i:${i}; --ch:${token.length}`}
+																		data-count={isNumber ? token : undefined}
+																	>
+																		{token}
+																	</span>
+																</span>
+															);
+														})}
+													</span>
+													<span class="stat-label">{project.stat.label}</span>
+												</p>
+											)}
+										</div>
+										</div>
+									</div>
+
+									<span class="hold" aria-hidden="true" data-hold>
+										<span class="hold-label">Hold to open</span>
+									</span>
+								</div>
+							</div>
+
+							<div class="col col-meta">
+								<div>
+									<h4>Role</h4>
+									<p>{project.role}</p>
+								</div>
+								<div>
+									<h4>Tools</h4>
+									<ul class="tools">
+										{project.tech.map((key) => (
+											<li data-name={tools[key].name}>
+												<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">
+													<path d={tools[key].path} />
+												</svg>
+												<span class="sr-only">{tools[key].name}</span>
+											</li>
+										))}
+									</ul>
+								</div>
+							</div>
+						</div>
+					</li>
+				);
+			})
+		}
+	</ol>
+</section>
+
+<style>
+	.works {
+		margin-block-start: var(--space-8);
+	}
+	.intro {
+		padding: calc(var(--space-16) * 1.25) var(--page-inset);
+	}
+	h2 {
+		margin: 0;
+		font-family: var(--font-accent);
+		font-style: italic;
+		font-weight: 400;
+		font-size: clamp(3.25rem, 1.75rem + 5vw, 6rem);
+		line-height: 1;
+		letter-spacing: -0.01em;
+	}
+
+	.list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.row {
+		border-block-start: 1px solid var(--color-line);
+	}
+	.row:last-child {
+		border-block-end: 1px solid var(--color-line);
+	}
+	.cols {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		padding-inline: var(--page-inset);
+	}
+	.col {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: var(--space-8);
+		padding-block: calc(var(--space-16) * 1.25);
+	}
+	.col-info {
+		padding-inline-end: var(--space-8);
+	}
+	/* The card fills its column edge to edge and narrows slightly on scroll. */
+	.col-media {
+		align-items: center;
+		justify-content: center;
+		border-inline: 1px solid var(--color-line);
+		padding-inline: 0;
+	}
+	.col-meta {
+		padding-inline-start: var(--space-8);
+	}
+
+	h3 {
+		margin: 0;
+		font-size: 1.25rem;
+		font-weight: 500;
+		line-height: 1.3;
+	}
+	h4 {
+		margin: 0;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+	.col-info p,
+	.col-meta p {
+		margin: var(--space-4) 0 0;
+		max-inline-size: 42ch;
+		font-size: 0.9375rem;
+		line-height: 1.75;
+		color: var(--color-text-muted);
+	}
+	.col-meta h4 + p {
+		margin-block-start: var(--space-2);
+	}
+
+	.links,
+	.tools {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: var(--space-3) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.links {
+		gap: var(--space-4);
+		font-size: 0.9375rem;
+		color: var(--color-text-muted);
+	}
+	.links a {
+		text-decoration: none;
+		transition: color var(--duration-fast) ease-out;
+	}
+	.links a:is(:hover, :focus-visible) {
+		color: var(--color-text);
+	}
+	.tools {
+		gap: var(--space-3);
+	}
+	.tools li {
+		position: relative;
+		display: grid;
+		place-items: center;
+		inline-size: 2.5rem;
+		aspect-ratio: 1;
+		border-radius: 0.625rem;
+		background: var(--color-surface);
+		color: var(--color-text);
+		transition:
+			background-color var(--duration-fast) ease-out,
+			color var(--duration-fast) ease-out,
+			translate var(--duration-base) var(--ease-out);
+	}
+	.tools li:hover {
+		background: var(--color-text);
+		color: var(--color-bg-fade);
+		translate: 0 -3px;
+	}
+	/* Name tooltip on hover (the name is also available to screen readers). */
+	.tools li::after {
+		content: attr(data-name) / '';
+		position: absolute;
+		inset-block-end: calc(100% + 0.5rem);
+		inset-inline-start: 50%;
+		translate: -50% 4px;
+		padding: 0.25rem 0.5rem;
+		border-radius: 0.375rem;
+		background: var(--color-text);
+		color: var(--color-bg-fade);
+		font-size: 0.6875rem;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			opacity var(--duration-fast) ease-out,
+			translate var(--duration-base) var(--ease-out);
+	}
+	.tools li:hover::after {
+		opacity: 1;
+		translate: -50% 0;
+	}
+
+	/* ---------- Card ---------- */
+	.card {
+		position: relative;
+		inline-size: 100%;
+		max-inline-size: 30rem;
+		aspect-ratio: 3 / 4;
+		container-type: inline-size;
+		color: #fff;
+		touch-action: pan-y;
+		user-select: none;
+		-webkit-touch-callout: none;
+		transition: scale var(--duration-base) var(--ease-out);
+		/* Scroll timeline that the surface and faces animate against. */
+		view-timeline: --card block;
+	}
+	.row[data-holding] .card {
+		scale: 0.97;
+	}
+	.surface {
+		position: absolute;
+		inset: 0;
+		overflow: clip;
+		background: #17181b;
+	}
+
+	/* Placeholder surface: soft light, film grain and a slow sheen. */
+	.media {
+		position: absolute;
+		inset: 0;
+		overflow: clip;
+	}
+	.spot {
+		position: absolute;
+		inset: -20%;
+		background: radial-gradient(45% 35% at 50% 35%, rgb(255 255 255 / 0.2), transparent 75%);
+		translate: calc(var(--mx, 0) * 8%) calc(var(--my, 0) * 8%);
+		transition: translate 600ms var(--ease-out);
+	}
+	.grain {
+		position: absolute;
+		inset: -50%;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+		opacity: 0.35;
+		mix-blend-mode: overlay;
+	}
+	.sheen {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.09) 50%, transparent 65%);
+		background-size: 250% 100%;
+		background-position: 100% 0;
+	}
+
+	.fx {
+		position: absolute;
+	}
+	/* Glass highlight that follows the pointer over the words. */
+	.glass {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.16), transparent 35%);
+		mix-blend-mode: overlay;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity var(--duration-base) ease-out;
+	}
+	.card:hover .glass {
+		opacity: 1;
+	}
+
+	/* The words on the card live in one box that scales together with the surface. */
+	.content {
+		position: absolute;
+		inset: 0;
+	}
+
+	/* Words on the card. Without JS or with reduced motion: first headline and the stat, stacked. */
+	.faces {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-6);
+		padding: var(--space-8);
+		text-align: center;
+	}
+	.card .face {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		margin: 0;
+		max-inline-size: none;
+		font-size: inherit;
+		color: inherit;
+	}
+	.card .face-extra {
+		display: none;
+	}
+	.card .face-headline {
+		font-size: clamp(1.5rem, 8.2cqi, 2.75rem);
+		font-weight: 700;
+		line-height: 1.08;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+	.line {
+		display: block;
+	}
+	.w {
+		display: inline-block;
+		overflow: clip;
+		padding-block: 0.08em;
+		margin-block: -0.08em;
+		vertical-align: top;
+	}
+	.w > span {
+		display: inline-block;
+	}
+	.stat-value {
+		display: flex;
+		font-size: 3.5rem;
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.04em;
+		font-variant-numeric: tabular-nums;
+	}
+	/* Numbers keep their final width while counting, so nothing shifts. */
+	.num {
+		min-inline-size: calc(var(--ch) * 1ch);
+		text-align: end;
+	}
+	.stat-label {
+		margin-block-start: var(--space-2);
+		font-size: clamp(0.875rem, 3.4cqi, 1.0625rem);
+		color: rgb(255 255 255 / 0.7);
+	}
+
+	/* "Hold to open" pill: fills while the pointer is held down, then opens the project. */
+	.hold {
+		position: absolute;
+		inset-block-start: var(--space-4);
+		inset-inline-end: calc(var(--space-6) * -1);
+		overflow: clip;
+		padding: 0.45rem 0.9rem;
+		border-radius: var(--radius-full);
+		background: var(--color-text);
+		color: var(--color-bg-fade);
+		font-size: 0.6875rem;
+		letter-spacing: var(--tracking-caps);
+		text-transform: uppercase;
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		translate: 0.5rem 0;
+		transition:
+			opacity var(--duration-fast) ease-out,
+			translate var(--duration-base) var(--ease-out);
+	}
+	.hold::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: color-mix(in srgb, var(--color-bg-fade) 30%, transparent);
+		transform: scaleX(var(--hold, 0));
+		transform-origin: left;
+	}
+	.hold-label {
+		position: relative;
+	}
+	/* The custom cursor shows "Hold to open" itself. The pill is the fallback without it. */
+	:global(html:not(.has-cursor)) .row:is(:hover, [data-holding]) .hold {
+		opacity: 1;
+		translate: 0 0;
+	}
+	/* Holding anywhere in a row opens it, so its text must not get selected meanwhile. */
+	.row[data-holding] {
+		user-select: none;
+	}
+	@media (hover: none) {
+		.hold {
+			opacity: 1;
+			translate: 0 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.grain {
+			animation: grain 1s steps(1) infinite;
+		}
+		@keyframes grain {
+			0% { translate: 0 0; }
+			20% { translate: -5% 8%; }
+			40% { translate: -12% -4%; }
+			60% { translate: 8% 12%; }
+			80% { translate: -6% -10%; }
+		}
+		.sheen {
+			animation: sheen 6s ease-in-out infinite;
+		}
+		@keyframes sheen {
+			to { background-position: -150% 0; }
+		}
+
+		/* All faces share the card; words slide through a mask. data-pos tells which way they exit. */
+		:global(.js) .faces {
+			display: grid;
+			place-items: center;
+		}
+		:global(.js) .card .face-extra {
+			display: flex;
+		}
+		:global(.js) .face {
+			grid-area: 1 / 1;
+		}
+		:global(.js) .stat-value {
+			font-size: clamp(3.5rem, 18cqi, 5.5rem);
+		}
+		:global(.js) .w > span {
+			translate: 0 115%;
+			transition: translate 500ms var(--ease-in-out);
+		}
+		:global(.js) .face[data-pos='active'] .w > span {
+			translate: 0 0;
+			transition: translate 1000ms var(--ease-out) calc(var(--i) * 70ms + 200ms);
+		}
+		:global(.js) .face[data-pos='past'] .w > span {
+			translate: 0 -115%;
+		}
+		:global(.js) .stat-label {
+			opacity: 0;
+			translate: 0 0.75rem;
+			transition:
+				opacity 300ms ease-out,
+				translate 500ms var(--ease-out);
+		}
+		:global(.js) .face[data-pos='active'] .stat-label {
+			opacity: 1;
+			translate: 0 0;
+			transition:
+				opacity 700ms ease-out 700ms,
+				translate 900ms var(--ease-out) 700ms;
+		}
+
+		/* Hidden only when JS can reveal them. */
+		:global(.js) .media {
+			clip-path: inset(100% 0 0 0);
+		}
+		:global(.js) .faces,
+		:global(.js) .col-info > *,
+		:global(.js) .col-meta > * {
+			opacity: 0;
+		}
+	}
+
+	/* Scroll-driven width: the card enters at full column width and narrows a little as it
+	   reaches the middle of the viewport. Pure CSS, no scroll listener. */
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			@keyframes narrow {
+				from {
+					clip-path: inset(0 0 0 0);
+				}
+				to {
+					clip-path: inset(6% 13% 6% 13%);
+				}
+			}
+			/* Same factor as the clip: 100% - 2 x 13% = 74% of the width. */
+			@keyframes follow-surface {
+				from {
+					scale: 1;
+				}
+				to {
+					scale: 0.74;
+				}
+			}
+			.surface {
+				animation: narrow linear both;
+				animation-timeline: --card;
+				animation-range: entry 40% cover 50%;
+			}
+			.content {
+				animation: follow-surface linear both;
+				animation-timeline: --card;
+				animation-range: entry 40% cover 50%;
+			}
+		}
+	}
+
+	@media (max-width: 47.99rem) {
+		.cols {
+			grid-template-columns: 1fr;
+		}
+		.col {
+			padding-block: var(--space-8);
+		}
+		.col-info,
+		.col-meta {
+			padding-inline: 0;
+		}
+		.col-media {
+			order: -1;
+			padding-inline: 0;
+			border-inline: 0;
+		}
+		.card {
+			max-inline-size: none;
+		}
+		.hold {
+			inset-inline-end: var(--space-3);
+		}
+	}
+</style>
+
+<style is:global>
+	/* Full-screen circle that grows out of the card before opening the project page. */
+	.project-opener {
+		position: fixed;
+		inset: 0;
+		z-index: 2147483000;
+		background: #17181b;
+		pointer-events: none;
+	}
+	.project-opener::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+		opacity: 0.35;
+		mix-blend-mode: overlay;
+	}
+</style>
+
+<script>
+	import { animate, inView, stagger } from 'motion';
+
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const root = document.documentElement;
+	const HOLD_MS = 800;
+	const ease = [0.16, 1, 0.3, 1] as const;
+
+	// Reveal each row once: the card uncovers from the bottom, then its words and the text fade up.
+	if (!reduced) {
+		document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
+			const stop = inView(
+				row,
+				() => {
+					animate(row.querySelector('[data-media]')!, { clipPath: ['inset(100% 0 0 0)', 'inset(0% 0 0 0)'] }, { duration: 1.1, ease });
+					animate(row.querySelector('.faces')!, { opacity: [0, 1] }, { duration: 0.8, delay: 0.6 });
+					animate(
+						row.querySelectorAll('.col-info > *, .col-meta > *'),
+						{ opacity: [0, 1], y: [20, 0] },
+						{ duration: 0.8, ease, delay: stagger(0.1, { startDelay: 0.25 }) },
+					);
+					stop();
+				},
+				{ amount: 0.35 },
+			);
+		});
+	}
+
+	// Counts every number inside an element up from zero.
+	const countUp = (scope: Element) => {
+		scope.querySelectorAll<HTMLElement>('[data-count]').forEach((counter) => {
+			const total = Number(counter.dataset.count);
+			counter.textContent = '0';
+			animate(0, total, {
+				duration: 1.6,
+				delay: 0.25,
+				ease,
+				onUpdate: (value) => (counter.textContent = String(Math.round(value))),
+			});
+		});
+	};
+
+	// Grows a grainy circle from the card until it covers the screen, then opens the project page.
+	const openProject = (card: HTMLElement, href: string) => {
+		if (reduced) {
+			window.location.href = href;
+			return;
+		}
+		const rect = card.getBoundingClientRect();
+		const x = rect.left + rect.width / 2;
+		const y = rect.top + rect.height / 2;
+		const start = Math.min(rect.width, rect.height) / 2;
+		const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+		const opener = document.createElement('div');
+		opener.className = 'project-opener';
+		opener.setAttribute('aria-hidden', 'true');
+		document.body.append(opener);
+
+		animate(
+			opener,
+			{ clipPath: [`circle(${start}px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+			{ duration: 0.9, ease: [0.76, 0, 0.24, 1] },
+		).then(() => {
+			window.location.href = href;
+		});
+	};
+
+	// Coming back with the browser's back button restores this page from cache: clear the circle.
+	window.addEventListener('pageshow', (event) => {
+		if (!event.persisted) return;
+		document.querySelectorAll('.project-opener').forEach((el) => el.remove());
+		window.dispatchEvent(new Event('works:reset'));
+		window.dispatchEvent(new Event('cursor:refresh'));
+	});
+
+	document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
+		const card = row.querySelector<HTMLElement>('[data-card]');
+		const media = row.querySelector<HTMLElement>('[data-media]');
+		const facesBox = row.querySelector<HTMLElement>('[data-faces]');
+		const glass = row.querySelector<HTMLElement>('.glass');
+		const hold = row.querySelector<HTMLElement>('[data-hold]');
+		const holdLabel = row.querySelector<HTMLElement>('.hold-label');
+		const turbulence = row.querySelector<SVGElement>('[data-turbulence]');
+		const displace = row.querySelector<SVGElement>('[data-displace]');
+		const href = row.dataset.href;
+		if (!card || !media || !facesBox || !glass || !hold || !holdLabel || !href) return;
+
+		const faces = [...row.querySelectorAll<HTMLElement>('[data-face]')];
+		let hovering = false;
+
+		// ---- Faces: headlines and stat rotate on their own while the card is on screen. ----
+		// Hovering the card or focusing inside the row holds the current message so it can be read.
+		if (!reduced && faces.length > 1) {
+			const INTERVAL = 3400;
+			let current = 0;
+			let focused = false;
+
+			const show = (index: number) => {
+				const previous = current;
+				current = index;
+				faces.forEach((face, i) => {
+					face.dataset.pos = i === index ? 'active' : i === previous ? 'past' : 'next';
+				});
+				countUp(faces[index]);
+			};
+
+			row.addEventListener('focusin', () => (focused = true));
+			row.addEventListener('focusout', () => (focused = false));
+
+			inView(
+				card,
+				() => {
+					const timer = window.setInterval(() => {
+						if (!hovering && !focused) show((current + 1) % faces.length);
+					}, INTERVAL);
+					return () => window.clearInterval(timer);
+				},
+				{ amount: 0.5 },
+			);
+		}
+
+		// ---- Water: the words ripple under the pointer, stronger when it moves faster. ----
+		if (!reduced && turbulence && displace) {
+			let strength = 0;
+			let target = 0;
+			let speed = 0;
+			let time = 0;
+			let frame = 0;
+			let lastX = 0;
+			let lastY = 0;
+
+			const tick = () => {
+				time += 0.016;
+				speed *= 0.9;
+				target = hovering ? 10 + Math.min(speed, 28) : 0;
+				strength += (target - strength) * 0.08;
+				const fx = 0.012 + Math.sin(time * 1.3) * 0.004;
+				const fy = 0.035 + Math.cos(time * 0.9) * 0.01;
+				turbulence.setAttribute('baseFrequency', `${fx.toFixed(4)} ${fy.toFixed(4)}`);
+				displace.setAttribute('scale', strength.toFixed(2));
+
+				if (!hovering && strength < 0.2) {
+					// Fully calm: drop the filter so the text renders crisp and cheap again.
+					displace.setAttribute('scale', '0');
+					facesBox.style.filter = '';
+					frame = 0;
+					return;
+				}
+				frame = requestAnimationFrame(tick);
+			};
+
+			card.addEventListener('pointerenter', (event) => {
+				if (event.pointerType !== 'mouse') return;
+				facesBox.style.filter = facesBox.dataset.filter ?? '';
+				lastX = event.clientX;
+				lastY = event.clientY;
+				if (!frame) frame = requestAnimationFrame(tick);
+			});
+			card.addEventListener('pointermove', (event) => {
+				if (event.pointerType !== 'mouse') return;
+				speed += Math.hypot(event.clientX - lastX, event.clientY - lastY) * 0.6;
+				lastX = event.clientX;
+				lastY = event.clientY;
+			});
+		}
+
+		// ---- Pointer over the card: hover state, light spot and glass highlight follow it. ----
+		card.addEventListener('pointerenter', (event) => {
+			if (event.pointerType === 'mouse') hovering = true;
+		});
+		card.addEventListener('pointermove', (event) => {
+			if (event.pointerType !== 'mouse') return;
+			const rect = card.getBoundingClientRect();
+			const px = (event.clientX - rect.left) / rect.width;
+			const py = (event.clientY - rect.top) / rect.height;
+			media.style.setProperty('--mx', String((px - 0.5) * 2));
+			media.style.setProperty('--my', String((py - 0.5) * 2));
+			glass.style.setProperty('--gx', `${px * 100}%`);
+			glass.style.setProperty('--gy', `${py * 100}%`);
+		});
+		card.addEventListener('pointerleave', () => {
+			hovering = false;
+			media.style.setProperty('--mx', '0');
+			media.style.setProperty('--my', '0');
+		});
+
+		// ---- Press and hold anywhere in the row to open the project. ----
+		// The fill shows in the cursor pill (--cursor-hold) or, without the custom cursor, in the card pill.
+		let controls: ReturnType<typeof animate> | undefined;
+		let opening = false;
+		const setProgress = (value: number) => {
+			hold.style.setProperty('--hold', String(value));
+			root.style.setProperty('--cursor-hold', String(value));
+		};
+
+		const cancel = () => {
+			if (!row.hasAttribute('data-holding') || opening) return;
+			row.removeAttribute('data-holding');
+			controls?.stop();
+			const current = Number(hold.style.getPropertyValue('--hold')) || 0;
+			animate(current, 0, { duration: 0.35, ease: 'easeOut', onUpdate: setProgress });
+		};
+
+		row.addEventListener('pointerdown', (event) => {
+			if (event.button !== 0 || opening) return;
+			// Links and buttons inside the row keep their normal click.
+			if ((event.target as Element).closest('a, button')) return;
+			// Stops the mouse from starting a text selection while holding.
+			if (event.pointerType === 'mouse') event.preventDefault();
+			row.setAttribute('data-holding', '');
+			controls = animate(0, 1, {
+				duration: HOLD_MS / 1000,
+				ease: 'linear',
+				onUpdate: setProgress,
+				onComplete: () => {
+					opening = true;
+					row.dataset.cursorLabel = 'Opening';
+					holdLabel.textContent = 'Opening';
+					window.dispatchEvent(new Event('cursor:refresh'));
+					openProject(card, href);
+				},
+			});
+		});
+		['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => row.addEventListener(type, cancel));
+		window.addEventListener('works:reset', () => {
+			opening = false;
+			row.removeAttribute('data-holding');
+			row.dataset.cursorLabel = 'Hold to open';
+			holdLabel.textContent = 'Hold to open';
+			setProgress(0);
+		});
+		card.addEventListener('contextmenu', (event) => event.preventDefault());
+	});
+</script>

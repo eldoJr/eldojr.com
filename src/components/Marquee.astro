@@ -1,0 +1,160 @@
+---
+import { marqueeWords } from '../data/site';
+---
+
+<section class="marquee bleed" aria-label="Focus areas">
+	<p class="sr-only">{marqueeWords.join(', ')}</p>
+	<div class="track" data-marquee aria-hidden="true">
+		{
+			[0, 1].map(() => (
+				<ul class="group">
+					{marqueeWords.map((word) => (
+						<li>
+							<span class="word">{word}</span>
+							<span class="plus">+</span>
+						</li>
+					))}
+				</ul>
+			))
+		}
+	</div>
+	<button type="button" class="toggle" data-marquee-toggle aria-label="Pause marquee">
+		<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false">
+			<path class="pause" fill="currentColor" d="M2 1h3v10H2zM7 1h3v10H7z"></path>
+			<path class="play" fill="currentColor" d="M2 1l9 5-9 5z"></path>
+		</svg>
+	</button>
+</section>
+
+<style>
+	.marquee {
+		position: relative;
+		overflow: clip;
+		border-block-end: 1px solid var(--color-line);
+		padding-block: var(--space-6);
+	}
+	.track {
+		display: flex;
+		inline-size: max-content;
+	}
+	.group {
+		display: flex;
+		flex: none;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		display: flex;
+		align-items: center;
+		white-space: nowrap;
+	}
+	.word {
+		font-family: var(--font-display);
+		font-size: clamp(3.5rem, 1rem + 8vw, 8.75rem);
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+	}
+	.plus {
+		margin-inline: clamp(1.5rem, 4vw, 4rem);
+		font-size: clamp(1.25rem, 0.5rem + 1.5vw, 2rem);
+		font-weight: 300;
+		color: var(--color-text-muted);
+	}
+
+	.toggle {
+		position: absolute;
+		inset-inline-end: var(--page-inset);
+		inset-block-end: var(--space-3);
+		display: none;
+		place-items: center;
+		inline-size: 1.75rem;
+		aspect-ratio: 1;
+		padding: 0;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-full);
+		background: var(--color-bg-fade);
+		color: var(--color-text);
+		cursor: pointer;
+		transition:
+			background-color var(--duration-fast) ease-out,
+			color var(--duration-fast) ease-out,
+			scale var(--duration-fast) ease-out;
+	}
+	.toggle:hover {
+		background: var(--color-text);
+		color: var(--color-bg-fade);
+	}
+	.toggle:active {
+		scale: 0.9;
+	}
+	.play,
+	.toggle[data-paused] .pause {
+		display: none;
+	}
+	.toggle[data-paused] .play {
+		display: block;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.toggle {
+			display: grid;
+		}
+		.track {
+			animation: marquee 50s linear infinite;
+		}
+		@keyframes marquee {
+			to {
+				translate: -50% 0;
+			}
+		}
+	}
+</style>
+
+<script>
+	const track = document.querySelector<HTMLElement>('[data-marquee]');
+	const toggle = document.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	if (track && toggle && !reduced.matches) {
+		let direction = 1;
+		let boost = 0;
+		let rate = 1;
+		let lastY = window.scrollY;
+		let frame = 0;
+		let paused = false;
+
+		const tick = () => {
+			// Scrolling speeds the marquee up and sets its direction; it eases back to a steady drift.
+			boost *= 0.94;
+			const target = direction * (1 + boost);
+			rate += (target - rate) * 0.1;
+			const animation = track.getAnimations()[0];
+			if (animation) animation.playbackRate = rate;
+			const settled = boost < 0.01 && Math.abs(rate - direction) < 0.01;
+			frame = settled ? 0 : requestAnimationFrame(tick);
+		};
+
+		window.addEventListener(
+			'scroll',
+			() => {
+				const delta = window.scrollY - lastY;
+				lastY = window.scrollY;
+				if (delta === 0 || paused) return;
+				direction = delta > 0 ? 1 : -1;
+				boost = Math.min(boost + Math.abs(delta) * 0.08, 8);
+				if (!frame) frame = requestAnimationFrame(tick);
+			},
+			{ passive: true },
+		);
+
+		toggle.addEventListener('click', () => {
+			paused = !paused;
+			const animation = track.getAnimations()[0];
+			if (paused) animation?.pause();
+			else animation?.play();
+			toggle.toggleAttribute('data-paused', paused);
+			toggle.setAttribute('aria-label', paused ? 'Play marquee' : 'Pause marquee');
+		});
+	}
+</script>

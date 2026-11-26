@@ -26,6 +26,7 @@ const { title = site.title, description = site.description } = Astro.props;
 		<title>{title}</title>
 		<Font cssVariable="--font-sans" preload />
 		<Font cssVariable="--font-pixel" preload />
+		<Font cssVariable="--font-serif" />
 		<script is:inline>
 			document.documentElement.classList.add('js');
 			try {
