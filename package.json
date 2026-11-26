@@ -12,6 +12,8 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.4.13"
+    "astro": "^7.4.13",
+    "geist": "^1.9.2",
+    "motion": "^14.14.0"
   }
 }

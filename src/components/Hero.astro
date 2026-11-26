@@ -1,0 +1,172 @@
+---
+import SocialLink from './SocialLink.astro';
+import { hero, site, socials } from '../data/site';
+
+const words = hero.tagline.split(' ');
+const nameWords = site.name.split(' ').map((word) => [...word]);
+---
+
+<section class="hero" aria-labelledby="hero-title">
+	<p class="tagline" data-tagline data-depth="8">
+		{
+			words.map((word) => (
+				<>
+					<span class="word">
+						<span class="word-inner">{word}</span>
+					</span>{' '}
+				</>
+			))
+		}
+	</p>
+
+	<ul class="meta" data-meta data-depth="14">
+		{hero.meta.map((item) => <li>{item}</li>)}
+	</ul>
+
+	<div class="name-wrap">
+		<h1 id="hero-title" class="name" data-depth="20">
+			<span class="sr-only">{site.name}</span>
+			<span aria-hidden="true" data-name>
+				{
+					nameWords.map((chars) => (
+						<span class="name-word">
+							{chars.map((char) => (
+								<span class="char">{char}</span>
+							))}
+						</span>
+					))
+				}
+			</span>
+		</h1>
+		<div class="social" data-social data-depth="32">
+			<SocialLink href={socials.linkedin.href} label={socials.linkedin.label} />
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero {
+		display: grid;
+		grid-template-rows: auto 1fr auto auto;
+		min-block-size: 100svh;
+		padding-block: calc(var(--header-height) + var(--space-16)) var(--space-16);
+	}
+	.tagline {
+		margin: 0;
+		max-inline-size: 34ch;
+		font-size: var(--text-lg);
+		line-height: 1.6;
+		text-wrap: pretty;
+	}
+	.word {
+		display: inline-block;
+		overflow: clip;
+		padding-block: 0.1em;
+		margin-block: -0.1em;
+		vertical-align: top;
+	}
+	.word-inner {
+		display: inline-block;
+	}
+	.meta {
+		grid-row: 3;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: var(--space-4) var(--space-8);
+		margin: 0 0 var(--space-4);
+		padding: 0;
+		list-style: none;
+		font-size: var(--text-xs);
+		letter-spacing: var(--tracking-caps);
+		text-transform: uppercase;
+	}
+	.meta li + li::before {
+		content: '+' / '';
+		margin-inline-end: var(--space-8);
+	}
+	.name-wrap {
+		grid-row: 4;
+		position: relative;
+		container-type: inline-size;
+	}
+	/* The name always spans the full content width: 3.6em is the advance width of "Eldo Jr." in Geist Pixel Grid.
+	   Update the divisor if the name changes. */
+	.name {
+		margin: 0;
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: calc(100cqi / 3.6);
+		line-height: 1;
+		letter-spacing: -0.02em;
+		white-space: nowrap;
+	}
+	.name-word + .name-word {
+		margin-inline-start: 0.38em;
+	}
+	.name-word {
+		display: inline-block;
+	}
+	.char {
+		display: inline-block;
+		cursor: default;
+	}
+	.social {
+		position: absolute;
+		inset-inline-end: 0;
+		inset-block-end: 0.5rem;
+	}
+
+	/* Hide reveal targets only when JS and motion are available, so content never stays hidden. */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.js) .word-inner,
+		:global(.js) .meta li,
+		:global(.js) .char,
+		:global(.js) .social {
+			opacity: 0;
+		}
+	}
+</style>
+
+<script>
+	import { animate, hover, stagger } from 'motion';
+	import '../scripts/parallax';
+
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const ease = [0.16, 1, 0.3, 1] as const;
+
+	if (!reduced) {
+		const words = document.querySelectorAll('[data-tagline] .word-inner');
+		const meta = document.querySelectorAll('[data-meta] li');
+		const chars = document.querySelectorAll<HTMLElement>('[data-name] .char');
+		const social = document.querySelector('[data-social]');
+
+		animate(
+			words,
+			{ opacity: [0, 1], y: ['110%', '0%'] },
+			{ duration: 0.9, ease, delay: stagger(0.04, { startDelay: 0.15 }) },
+		);
+
+		animate(
+			meta,
+			{ opacity: [0, 1], y: [12, 0] },
+			{ duration: 0.8, ease, delay: stagger(0.1, { startDelay: 0.5 }) },
+		);
+
+		animate(
+			chars,
+			{ opacity: [0, 1], y: ['35%', '0%'], filter: ['blur(10px)', 'blur(0px)'] },
+			{ duration: 1, ease, delay: stagger(0.07, { startDelay: 0.3 }) },
+		);
+
+		if (social) {
+			animate(social, { opacity: [0, 1], scale: [0.6, 1] }, { duration: 0.6, ease, delay: 1.2 });
+		}
+
+		// Each letter lifts when the pointer passes over it and settles back with a spring.
+		hover(chars, (char) => {
+			animate(char, { y: -16 }, { type: 'spring', stiffness: 500, damping: 18 });
+			return () => animate(char, { y: 0 }, { type: 'spring', stiffness: 220, damping: 12 });
+		});
+	}
+</script>

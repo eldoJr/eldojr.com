@@ -1,0 +1,50 @@
+---
+interface Props {
+	href: string;
+	label: string;
+}
+
+const { href, label } = Astro.props;
+const current = Astro.url.pathname.replace(/\/$/, '') === href;
+---
+
+<a {href} aria-current={current ? 'page' : undefined}>
+	<span class="roll" data-label={label}>{label}</span>
+</a>
+
+<style>
+	a {
+		display: inline-block;
+		overflow: clip;
+		padding-block: 0.15em;
+		font-size: var(--text-sm);
+		color: var(--color-text-muted);
+		text-decoration: none;
+		transition: color var(--duration-fast) ease-out;
+	}
+	a:hover,
+	a:focus-visible,
+	a[aria-current='page'] {
+		color: var(--color-text);
+	}
+	.roll {
+		display: block;
+		position: relative;
+	}
+	/* Duplicate label sits below and rolls into view on hover. */
+	.roll::after {
+		content: attr(data-label) / '';
+		position: absolute;
+		inset-inline: 0;
+		inset-block-start: 100%;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.roll {
+			transition: translate var(--duration-base) var(--ease-out);
+		}
+		a:hover .roll,
+		a:focus-visible .roll {
+			translate: 0 -100%;
+		}
+	}
+</style>

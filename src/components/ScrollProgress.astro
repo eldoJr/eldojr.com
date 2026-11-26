@@ -1,0 +1,53 @@
+<div class="progress" aria-hidden="true">
+	<span class="label" data-progress-label>0%</span>
+	<span class="track"><span class="fill" data-progress-fill></span></span>
+</div>
+
+<style>
+	.progress {
+		position: fixed;
+		inset-inline-end: var(--space-2);
+		inset-block-start: 50%;
+		translate: 0 -50%;
+		display: grid;
+		justify-items: center;
+		gap: var(--space-2);
+		z-index: var(--z-fixed);
+		font-size: 0.5625rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--color-text-muted);
+		pointer-events: none;
+	}
+	.track {
+		inline-size: 1px;
+		block-size: 4rem;
+		background: color-mix(in srgb, var(--color-text) 15%, transparent);
+	}
+	.fill {
+		display: block;
+		block-size: 100%;
+		background: var(--color-text);
+		transform-origin: top;
+		transform: scaleY(0);
+	}
+	@media (max-width: 47.99rem) {
+		.progress {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	import { scroll } from 'motion';
+
+	const label = document.querySelector<HTMLElement>('[data-progress-label]');
+	const fill = document.querySelector<HTMLElement>('[data-progress-fill]');
+
+	if (label && fill) {
+		// Reports page scroll progress (0 to 1) and updates the label and bar.
+		scroll((progress: number) => {
+			label.textContent = `${Math.round(progress * 100)}%`;
+			fill.style.transform = `scaleY(${progress})`;
+		});
+	}
+</script>

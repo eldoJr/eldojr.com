@@ -1,11 +1,4 @@
-:root {
-	--color-bg: #ffffff;
-	--color-text: #1a1a1a;
-	--color-muted: #5c5c5c;
-	--color-accent: #2563eb;
-	--max-width: 64rem;
-	--space: 1rem;
-}
+@import './tokens.css';
 
 *,
 *::before,
@@ -13,19 +6,56 @@
 	box-sizing: border-box;
 }
 
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
 body {
 	margin: 0;
-	font-family: system-ui, sans-serif;
-	line-height: 1.6;
+	min-block-size: 100svh;
+	font-family: var(--font-body);
+	font-size: var(--text-md);
+	line-height: var(--leading-body);
 	color: var(--color-text);
-	background: var(--color-bg);
+	background: linear-gradient(var(--color-bg) 0, var(--color-bg-fade) 70svh) no-repeat var(--color-bg-fade);
+	-webkit-font-smoothing: antialiased;
+	/* Parallax shifts can push layers past the gutter; never allow sideways scroll. */
+	overflow-x: clip;
+}
+
+main {
+	padding-inline: var(--page-inset);
 }
 
 a {
-	color: var(--color-accent);
+	color: inherit;
+}
+
+:where(a, button, summary, [tabindex]):focus-visible {
+	outline: 2px solid CanvasText;
+	outline-offset: 3px;
+}
+
+.sr-only {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: clip;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }
 
 .container {
-	width: min(100% - 2rem, var(--max-width));
+	inline-size: min(100% - 2 * var(--page-gutter), 64rem);
 	margin-inline: auto;
+}
+
+/* Theme switch: let the script drive the reveal instead of the default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
 }

@@ -1,0 +1,102 @@
+---
+interface Props {
+	target: string;
+	action: 'toggle' | 'hide';
+	label: string;
+}
+
+const { target, action, label } = Astro.props;
+const closing = action === 'hide';
+---
+
+<div class="magnet" data-magnet>
+	<button
+		type="button"
+		popovertarget={target}
+		popovertargetaction={action}
+		aria-label={label}
+		data-closing={closing || undefined}
+	>
+		<span class="bar"></span>
+		<span class="bar"></span>
+	</button>
+</div>
+
+<style>
+	/* Larger hit area so the magnetic pull starts before the pointer reaches the button. */
+	.magnet {
+		display: grid;
+		place-items: center;
+		padding: var(--space-4);
+		margin: calc(var(--space-4) * -1);
+	}
+	button {
+		display: grid;
+		place-items: center;
+		inline-size: var(--button-size);
+		aspect-ratio: 1;
+		padding: 0;
+		border: 1.5px solid var(--color-border);
+		border-radius: var(--radius-full);
+		background: transparent;
+		color: var(--color-text);
+		cursor: pointer;
+		transition:
+			background-color var(--duration-fast) ease-out,
+			color var(--duration-fast) ease-out,
+			scale var(--duration-fast) ease-out;
+	}
+	button:hover {
+		background: var(--color-text);
+		color: var(--color-bg-fade);
+	}
+	button:active {
+		scale: 0.94;
+	}
+
+	/* Both bars share one grid cell and start stacked as a single dash. */
+	.bar {
+		grid-area: 1 / 1;
+		inline-size: 0.75rem;
+		block-size: 1.5px;
+		background: currentColor;
+	}
+	button:not([data-closing]) .bar:last-child {
+		opacity: 0;
+	}
+	/* Close button: the bars cross into an X. */
+	button[data-closing] .bar:first-child {
+		rotate: 45deg;
+	}
+	button[data-closing] .bar:last-child {
+		rotate: -45deg;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.bar {
+			transition:
+				translate var(--duration-base) var(--ease-out),
+				rotate var(--duration-base) var(--ease-out),
+				opacity var(--duration-fast) ease-out;
+		}
+		/* Dash splits into an equals sign on hover. */
+		button:not([data-closing]):is(:hover, :focus-visible) .bar:first-child {
+			translate: 0 -0.2rem;
+		}
+		button:not([data-closing]):is(:hover, :focus-visible) .bar:last-child {
+			opacity: 1;
+			translate: 0 0.2rem;
+		}
+		/* X turns a quarter step on hover. */
+		button[data-closing]:hover .bar:first-child {
+			rotate: 135deg;
+		}
+		button[data-closing]:hover .bar:last-child {
+			rotate: 45deg;
+		}
+	}
+</style>
+
+<script>
+	import '../scripts/magnet';
+</script>
