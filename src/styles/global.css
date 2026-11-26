@@ -1,0 +1,31 @@
+:root {
+	--color-bg: #ffffff;
+	--color-text: #1a1a1a;
+	--color-muted: #5c5c5c;
+	--color-accent: #2563eb;
+	--max-width: 64rem;
+	--space: 1rem;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: system-ui, sans-serif;
+	line-height: 1.6;
+	color: var(--color-text);
+	background: var(--color-bg);
+}
+
+a {
+	color: var(--color-accent);
+}
+
+.container {
+	width: min(100% - 2rem, var(--max-width));
+	margin-inline: auto;
+}

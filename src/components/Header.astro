@@ -1,0 +1,45 @@
+---
+import { navigation, site } from '../data/site';
+const current = Astro.url.pathname;
+---
+
+<header class="container">
+	<a href="/" class="brand">{site.name}</a>
+	<nav aria-label="Main">
+		<ul>
+			{
+				navigation.map((item) => (
+					<li>
+						<a href={item.href} aria-current={current === item.href ? 'page' : undefined}>
+							{item.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+</header>
+
+<style>
+	header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding-block: 1rem;
+	}
+	.brand {
+		font-weight: 700;
+		text-decoration: none;
+		color: inherit;
+	}
+	ul {
+		display: flex;
+		gap: 1.25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	a[aria-current='page'] {
+		font-weight: 700;
+	}
+</style>
