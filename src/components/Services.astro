@@ -16,7 +16,13 @@ import { services } from '../data/site';
 									<circle cx="12" cy="12" r="2.2" />
 								</>
 							)}
-							{service.icon === 'code' && <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />}
+							{service.icon === 'devices' && (
+								<>
+									<rect x="2.5" y="4.5" width="14" height="10" rx="1.5" />
+									<path d="M6.5 19h6" />
+									<rect x="15.5" y="9" width="6" height="11" rx="1.5" />
+								</>
+							)}
 							{service.icon === 'ai' && <path d="M12 3.5v17M4.6 7.75l14.8 8.5M4.6 16.25l14.8-8.5" />}
 						</svg>
 					</span>

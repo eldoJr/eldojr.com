@@ -38,9 +38,10 @@ const nameWords = site.name.split(' ').map((word) => [...word]);
 				}
 			</span>
 		</h1>
-		<div class="social" data-social data-depth="32">
-			<SocialLink href={socials.linkedin.href} label={socials.linkedin.label} />
-		</div>
+	</div>
+
+	<div class="social" data-social data-depth="32">
+		<SocialLink href={socials.linkedin.href} label={socials.linkedin.label} />
 	</div>
 </section>
 
@@ -111,10 +112,66 @@ const nameWords = site.name.split(' ').map((word) => [...word]);
 		display: inline-block;
 		cursor: default;
 	}
+	/* Shares the name's grid cell on large screens, sitting at its bottom-right corner. */
 	.social {
-		position: absolute;
-		inset-inline-end: 0;
-		inset-block-end: 0.5rem;
+		grid-row: 4;
+		grid-column: 1;
+		justify-self: end;
+		align-self: end;
+		margin-block-end: 0.5rem;
+	}
+	.name-wrap {
+		grid-column: 1;
+	}
+
+	/* ---------- Small screens ---------- */
+	@media (max-width: 47.99rem) {
+		.hero {
+			padding-block: calc(var(--header-height) + var(--space-8)) var(--space-8);
+		}
+		.tagline {
+			max-inline-size: none;
+			font-size: 1.1875rem;
+			line-height: 1.55;
+		}
+		/* Meta becomes a short stacked list on the left, with the LinkedIn icon on the same row at the right. */
+		.meta {
+			flex-direction: column;
+			justify-content: flex-start;
+			align-self: end;
+			gap: var(--space-2);
+			margin-block-end: var(--space-6);
+			font-size: 0.6875rem;
+		}
+		.meta li + li::before {
+			content: none;
+		}
+		.meta li {
+			display: flex;
+			align-items: center;
+			gap: var(--space-2);
+		}
+		.meta li::before {
+			content: '+' / '';
+			color: var(--color-text-muted);
+		}
+		.social {
+			grid-row: 3;
+			align-self: end;
+			margin-block-end: var(--space-6);
+		}
+		/* The name breaks onto two lines and each line fills the width. 2.09em is the width of "Eldo". */
+		.name {
+			font-size: calc(100cqi / 2.15);
+			line-height: 0.95;
+			white-space: normal;
+		}
+		.name-word {
+			display: block;
+		}
+		.name-word + .name-word {
+			margin-inline-start: 0;
+		}
 	}
 
 	/* Hide reveal targets only when JS and motion are available, so content never stays hidden. */

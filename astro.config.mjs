@@ -3,6 +3,8 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
+	// Production URL: used for canonical links and absolute URLs.
+	site: 'https://eldojr.com',
 	fonts: [
 		{
 			provider: fontProviders.local(),

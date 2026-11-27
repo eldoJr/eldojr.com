@@ -298,21 +298,59 @@ const total = sideProjects.length;
 		}
 	}
 
+	/* Tablet: about two and a half posters in view. */
+	@media (min-width: 48rem) and (max-width: 63.99rem) {
+		.head {
+			grid-template-columns: 1fr 1fr;
+		}
+		.slide {
+			flex-basis: 40cqi;
+		}
+	}
+
+	/* Phones: heading and buttons share a row, the intro goes full width, one poster plus a peek of the next. */
 	@media (max-width: 47.99rem) {
+		.side {
+			padding-block: var(--space-16) var(--space-12);
+		}
 		.head {
 			grid-template-columns: 1fr;
+			gap: var(--space-4);
+		}
+		.intro {
+			max-inline-size: none;
+			font-size: 0.875rem;
 		}
 		.controls {
-			margin-block-start: var(--space-8);
+			margin-block: var(--space-6) var(--space-4);
+		}
+		.control {
+			inline-size: 2.75rem;
+		}
+		.track {
+			gap: var(--space-4);
 		}
 		.slide {
 			flex-basis: 78cqi;
+		}
+		.poster {
+			padding: var(--space-6) var(--space-4);
+		}
+		.tech {
+			inset-inline-start: var(--space-3);
+			inset-block-end: var(--space-3);
+			font-size: 0.625rem;
+		}
+		.arrow {
+			inset-inline-end: var(--space-3);
+			inset-block-start: var(--space-3);
 		}
 	}
 </style>
 
 <script>
 	import { animate, inView, stagger } from 'motion';
+	import { dragScroll } from '../scripts/dragScroll';
 
 	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const carousel = document.querySelector<HTMLElement>('[data-carousel]');
@@ -365,53 +403,7 @@ const total = sideProjects.length;
 		onSettle();
 
 		// Mouse drag to scroll, with momentum. A drag never counts as a click on the poster.
-		let dragging = false;
-		let moved = false;
-		let startX = 0;
-		let startScroll = 0;
-		let lastX = 0;
-		let velocity = 0;
-
-		track.addEventListener('pointerdown', (event) => {
-			if (event.pointerType !== 'mouse' || event.button !== 0) return;
-			dragging = true;
-			moved = false;
-			startX = lastX = event.clientX;
-			startScroll = track.scrollLeft;
-			velocity = 0;
-		});
-		window.addEventListener('pointermove', (event) => {
-			if (!dragging) return;
-			const dx = event.clientX - startX;
-			if (!moved && Math.abs(dx) > 6) {
-				moved = true;
-				track.setAttribute('data-dragging', '');
-			}
-			if (!moved) return;
-			velocity = event.clientX - lastX;
-			lastX = event.clientX;
-			track.scrollLeft = startScroll - dx;
-		});
-		window.addEventListener('pointerup', () => {
-			if (!dragging) return;
-			dragging = false;
-			if (!moved) return;
-			// Carry the throw a little further, then let snapping pick the nearest slide.
-			const throwTo = track.scrollLeft - velocity * (reduced ? 0 : 12);
-			track.removeAttribute('data-dragging');
-			track.scrollTo({ left: Math.max(0, Math.min(maxScroll(), throwTo)) });
-		});
-		track.addEventListener(
-			'click',
-			(event) => {
-				if (moved) {
-					event.preventDefault();
-					event.stopPropagation();
-					moved = false;
-				}
-			},
-			true,
-		);
+		dragScroll(track);
 
 		// Keyboard: arrow keys on the focused track move one slide.
 		track.addEventListener('keydown', (event) => {

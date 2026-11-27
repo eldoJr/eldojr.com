@@ -61,8 +61,12 @@ const closing = action === 'hide';
 		block-size: 1.5px;
 		background: currentColor;
 	}
+	/* Open button: two bars, like a short hamburger. */
+	button:not([data-closing]) .bar:first-child {
+		translate: 0 -0.2rem;
+	}
 	button:not([data-closing]) .bar:last-child {
-		opacity: 0;
+		translate: 0 0.2rem;
 	}
 	/* Close button: the bars cross into an X. */
 	button[data-closing] .bar:first-child {
@@ -79,13 +83,20 @@ const closing = action === 'hide';
 				rotate var(--duration-base) var(--ease-out),
 				opacity var(--duration-fast) ease-out;
 		}
-		/* Dash splits into an equals sign on hover. */
+		/* On hover the bars spread apart and the lower one shortens. */
+		.bar {
+			transition:
+				translate var(--duration-base) var(--ease-out),
+				rotate var(--duration-base) var(--ease-out),
+				scale var(--duration-base) var(--ease-out),
+				opacity var(--duration-fast) ease-out;
+		}
 		button:not([data-closing]):is(:hover, :focus-visible) .bar:first-child {
-			translate: 0 -0.2rem;
+			translate: 0 -0.28rem;
 		}
 		button:not([data-closing]):is(:hover, :focus-visible) .bar:last-child {
-			opacity: 1;
-			translate: 0 0.2rem;
+			translate: 0 0.28rem;
+			scale: 0.6 1;
 		}
 		/* X turns a quarter step on hover. */
 		button[data-closing]:hover .bar:first-child {

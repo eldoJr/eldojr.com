@@ -48,6 +48,7 @@ const words = testimonialsHeading.split(' ');
 				))
 			}
 		</ul>
+		<span class="progress" aria-hidden="true"></span>
 	</div>
 </section>
 
@@ -81,7 +82,38 @@ const words = testimonialsHeading.split(' ');
 	}
 
 	.band {
+		position: relative;
 		border-block: 1px solid var(--color-line);
+		/* Lets the progress line read the track's horizontal scroll timeline. */
+		timeline-scope: --t-scroll;
+	}
+	/* Thin line on the bottom border that fills as the row is scrolled sideways. */
+	.progress {
+		display: none;
+	}
+	@supports (animation-timeline: scroll()) {
+		.track {
+			scroll-timeline: --t-scroll inline;
+		}
+		.progress {
+			position: absolute;
+			inset-inline: var(--page-inset);
+			inset-block-end: -1px;
+			display: block;
+			block-size: 1px;
+			background: var(--color-text);
+			transform-origin: left;
+			animation: t-progress linear both;
+			animation-timeline: --t-scroll;
+		}
+		@keyframes t-progress {
+			from {
+				transform: scaleX(0.15);
+			}
+			to {
+				transform: scaleX(1);
+			}
+		}
 	}
 	/* Cards start at the page column and run off the right edge; the row scrolls sideways. */
 	.track {
@@ -214,12 +246,38 @@ const words = testimonialsHeading.split(' ');
 		}
 	}
 
+	/* Tablet: two cards and a peek of the third. */
+	@media (min-width: 48rem) and (max-width: 63.99rem) {
+		.card {
+			flex-basis: 44cqi;
+		}
+		figure {
+			padding: var(--space-12) var(--space-8) var(--space-8);
+		}
+	}
+
+	/* Phones: one card with a peek of the next, snapping card by card. */
 	@media (max-width: 47.99rem) {
+		.testimonials {
+			margin-block-start: var(--space-16);
+		}
+		h2 {
+			margin-block-end: var(--space-8);
+			font-size: clamp(2rem, 1.25rem + 4vw, 2.75rem);
+		}
+		.track {
+			scroll-snap-type: x mandatory;
+		}
 		.card {
 			flex-basis: 85cqi;
 		}
 		figure {
-			padding: var(--space-12) var(--space-6) var(--space-8);
+			gap: var(--space-8);
+			padding: var(--space-8) var(--space-6);
+		}
+		blockquote p {
+			font-size: 0.9375rem;
+			line-height: 1.7;
 		}
 	}
 </style>

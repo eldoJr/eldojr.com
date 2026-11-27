@@ -45,7 +45,7 @@ export const projects: Project[] = [
 		description:
 			'Autonomous multi-agent platform powered by LLMs. Specialized agents handle contracts, invoices, HR and scheduling, controlled from a web dashboard or Telegram, with hybrid local and cloud model routing.',
 		role: 'Full-Stack Developer',
-		tech: ['react', 'typescript', 'tailwind', 'vite', 'framer', 'node', 'express', 'ollama'],
+		tech: ['react', 'typescript', 'tailwind', 'vite', 'framer', 'shadcn', 'ollama', 'telegram'],
 		links: { source: 'https://github.com/eldoJr', live: '' },
 		cover: { src: projectEra, alt: 'Project ERA dashboard' },
 		page: {
@@ -84,8 +84,8 @@ export const projects: Project[] = [
 		stat: { value: '4', label: 'opportunity types, one ecosystem' },
 		description:
 			"Mozambique's all-in-one professional platform. Job recruitment, freelance services, B2B networking and academic opportunities in one ecosystem built for the local market.",
-		role: 'Full-Stack Developer',
-		tech: ['vite', 'framer', 'node', 'express', 'postgres', 'prisma'],
+		role: 'Frontend Developer',
+		tech: ['react', 'typescript', 'tailwind', 'vite', 'framer', 'reactrouter', 'reacthookform', 'zod', 'node', 'express', 'prisma', 'postgres'],
 		links: { source: 'https://github.com/eldoJr', live: 'https://nhonga-net.vercel.app/' },
 		cover: { src: nhongaNet, alt: 'NhongaNet professional platform homepage' },
 		page: {
@@ -105,7 +105,7 @@ export const projects: Project[] = [
 		description:
 			'Full-stack e-commerce platform with a product catalog, Razorpay payments, JWT auth, order tracking and a separate admin dashboard.',
 		role: 'Full-Stack Developer',
-		tech: ['tailwind', 'node', 'express', 'mongodb', 'ses', 'razorpay'],
+		tech: ['react', 'redux', 'tailwind', 'framer', 'antd', 'node', 'express', 'mongodb', 'mongoose', 'jwt', 'razorpay', 'cloudinary', 'ses'],
 		links: { source: 'https://github.com/eldoJr', live: 'https://jdstore.in/' },
 		cover: { src: jdStore, alt: 'JD Store e-commerce storefront' },
 		page: {

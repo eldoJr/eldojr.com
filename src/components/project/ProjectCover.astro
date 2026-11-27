@@ -44,6 +44,12 @@ const { image, alt } = Astro.props;
 		object-fit: contain;
 	}
 
+	@media (max-width: 47.99rem) {
+		.cover {
+			padding-block: var(--space-6) var(--space-8);
+		}
+	}
+
 	/* The frame opens from a slightly inset, rounded shape as it scrolls in and ends fully uncovered. */
 	@media (prefers-reduced-motion: no-preference) {
 		@supports (animation-timeline: view()) {

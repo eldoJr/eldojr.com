@@ -17,11 +17,26 @@ const icons: Record<string, string> = {
 		<div class="copy">
 			<h2 id="about-title" data-about-reveal>About Me</h2>
 			<div class="text">
-				{about.paragraphs.map((paragraph) => <p data-about-reveal>{paragraph}</p>)}
+				{
+					about.paragraphs.map((pieces) => (
+						<p data-about-reveal>
+							{pieces.map((piece) =>
+								typeof piece === 'string' ? (
+									piece
+								) : (
+									<a href={piece.href} target="_blank" rel="noopener noreferrer">
+										{piece.text}
+									</a>
+								),
+							)}
+						</p>
+					))
+				}
 			</div>
 		</div>
 
 		<div class="photo" data-photo>
+			<div class="frame" data-frame>
 			<!-- Halftone base: black and white with a dot screen. -->
 			<Image
 				src={portrait}
@@ -31,8 +46,10 @@ const icons: Record<string, string> = {
 				class="shot shot-mono"
 			/>
 			<span class="dots" aria-hidden="true"></span>
-			<!-- Colour copy, uncovered in a circle under the pointer. -->
+			<!-- Colour copy: "develops" over the halftone when the photo is active. -->
 			<Image src={portrait} alt="" widths={[480, 720, 960, 1280]} sizes="(min-width: 48rem) 45vw, 100vw" class="shot shot-color" aria-hidden="true" />
+			<span class="sheen" aria-hidden="true"></span>
+			</div>
 		</div>
 	</div>
 
@@ -64,12 +81,6 @@ const icons: Record<string, string> = {
 </section>
 
 <style>
-	@property --reveal {
-		syntax: '<length>';
-		inherits: true;
-		initial-value: 0px;
-	}
-
 	.about {
 		margin-block-start: var(--space-16);
 	}
@@ -106,14 +117,33 @@ const icons: Record<string, string> = {
 	.text p + p {
 		margin-block-start: var(--space-4);
 	}
+	.text a {
+		color: var(--color-text);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		transition: text-decoration-thickness var(--duration-fast) ease-out;
+	}
+	.text a:is(:hover, :focus-visible) {
+		text-decoration-thickness: 2px;
+	}
 
 	/* ---------- Photo ---------- */
+	/* Active state (hover on desktop, tap on touch): the halftone develops into the colour photo,
+	   the image settles slightly closer and the frame tilts toward the pointer. */
 	.photo {
-		position: relative;
-		overflow: clip;
 		aspect-ratio: 7 / 6;
 		align-self: end;
+		perspective: 1200px;
+	}
+	.frame {
+		position: relative;
+		overflow: clip;
+		inline-size: 100%;
+		block-size: 100%;
 		background: #d9d9d9;
+		transform-style: preserve-3d;
+		will-change: transform;
 	}
 	.photo :global(.shot) {
 		position: absolute;
@@ -133,18 +163,42 @@ const icons: Record<string, string> = {
 		background: radial-gradient(circle, transparent 0 38%, rgb(0 0 0 / 0.42) 40%) 0 0 / 4px 4px;
 		mix-blend-mode: multiply;
 		pointer-events: none;
+		transition: opacity 900ms var(--ease-out);
 	}
 	.photo :global(.shot-color) {
-		--x: 50%;
-		--y: 40%;
-		mask-image: radial-gradient(circle at var(--x) var(--y), #000 0 var(--reveal), transparent calc(var(--reveal) + 1px));
-		transition: --reveal 600ms var(--ease-out);
+		opacity: 0;
+		filter: saturate(0.4) contrast(1.1);
+		transition:
+			opacity 900ms var(--ease-out),
+			filter 1200ms var(--ease-out);
 	}
-	.photo:hover :global(.shot-color) {
-		--reveal: clamp(5rem, 14cqi, 9rem);
+	.photo :global(.shot) {
+		transition: scale 1400ms var(--ease-out);
 	}
-	.photo {
-		container-type: inline-size;
+	/* Soft light that follows the pointer across the glass of the frame. */
+	.sheen {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(60% 50% at var(--sx, 50%) var(--sy, 30%), rgb(255 255 255 / 0.22), transparent 70%);
+		mix-blend-mode: soft-light;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 600ms ease-out;
+	}
+	.photo[data-active] :global(.shot-color) {
+		opacity: 1;
+		filter: none;
+	}
+	.photo[data-active] .dots {
+		opacity: 0;
+	}
+	.photo[data-active] .sheen {
+		opacity: 1;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.photo[data-active] :global(.shot) {
+			scale: 1.04;
+		}
 	}
 
 	/* ---------- Facts row ---------- */
@@ -213,23 +267,95 @@ const icons: Record<string, string> = {
 		:global(.js) [data-about-fact] {
 			opacity: 0;
 		}
-		:global(.js) .photo {
+		:global(.js) .frame {
 			clip-path: inset(100% 0 0 0);
 		}
 	}
 
+	/* Tablet: facts in a 2 x 2 grid. */
+	@media (min-width: 48rem) and (max-width: 63.99rem) {
+		.facts {
+			grid-template-columns: 1fr 1fr;
+		}
+		.facts li:nth-child(n + 3) {
+			border-block-start: 1px solid var(--color-line);
+		}
+		.text p {
+			font-size: 0.9375rem;
+		}
+	}
+
+	/* Phones: heading, then photo, then text; facts in two columns with dividers. */
 	@media (max-width: 47.99rem) {
+		.about {
+			margin-block-start: var(--space-8);
+		}
 		.cols {
 			grid-template-columns: 1fr;
-			gap: 0;
+			gap: var(--space-8);
+			padding-block-end: var(--space-8);
+		}
+		/* Lets the heading and the text be ordered around the photo. */
+		.copy {
+			display: contents;
+		}
+		h2 {
+			order: 1;
+			padding-block-start: var(--space-8);
+		}
+		.photo {
+			order: 2;
+			aspect-ratio: 4 / 5;
+		}
+		/* Hint that the photo reacts to a tap. */
+		.photo::after {
+			content: 'Tap for colour';
+			position: absolute;
+			inset-inline-end: var(--space-3);
+			inset-block-end: var(--space-3);
+			padding: 0.3rem 0.6rem;
+			border-radius: var(--radius-full);
+			background: rgb(0 0 0 / 0.55);
+			color: #fff;
+			font-size: 0.625rem;
+			letter-spacing: var(--tracking-caps);
+			text-transform: uppercase;
+			transition: opacity var(--duration-base) ease-out;
+		}
+		.photo {
+			position: relative;
+		}
+		.photo[data-active]::after {
+			opacity: 0;
+		}
+		.text {
+			order: 3;
+		}
+		.text p {
+			font-size: 0.9375rem;
+			line-height: 1.7;
 		}
 		.facts {
 			grid-template-columns: 1fr 1fr;
 		}
+		.facts li:nth-child(even) {
+			padding-inline-start: var(--space-4);
+			border-inline-start: 1px solid var(--color-line);
+		}
+		.facts li:nth-child(n + 3) {
+			border-block-start: 1px solid var(--color-line);
+		}
 		.fact {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: var(--space-3);
 			padding-block: var(--space-6);
 		}
+		.badge {
+			inline-size: 2.25rem;
+		}
 	}
+
 </style>
 
 <script>
@@ -238,14 +364,36 @@ const icons: Record<string, string> = {
 	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const section = document.querySelector<HTMLElement>('#about');
 	const photo = section?.querySelector<HTMLElement>('[data-photo]');
-	const color = photo?.querySelector<HTMLElement>('.shot-color');
+	const frame = photo?.querySelector<HTMLElement>('[data-frame]');
+	const sheen = photo?.querySelector<HTMLElement>('.sheen');
 
-	if (section && photo && color) {
-		// The colour circle follows the pointer over the photo.
+	if (section && photo && frame && sheen) {
+		const spring = { type: 'spring', stiffness: 140, damping: 18, mass: 0.8 } as const;
+		const setActive = (on: boolean) => photo.toggleAttribute('data-active', on);
+
+		// Mouse: develop on hover, tilt a few degrees toward the pointer, light follows it.
+		photo.addEventListener('pointerenter', (event) => {
+			if (event.pointerType === 'mouse') setActive(true);
+		});
 		photo.addEventListener('pointermove', (event) => {
+			if (event.pointerType !== 'mouse') return;
 			const rect = photo.getBoundingClientRect();
-			color.style.setProperty('--x', `${event.clientX - rect.left}px`);
-			color.style.setProperty('--y', `${event.clientY - rect.top}px`);
+			const px = (event.clientX - rect.left) / rect.width;
+			const py = (event.clientY - rect.top) / rect.height;
+			sheen.style.setProperty('--sx', `${px * 100}%`);
+			sheen.style.setProperty('--sy', `${py * 100}%`);
+			if (!reduced) animate(frame, { rotateY: (px - 0.5) * 7, rotateX: (0.5 - py) * 6 }, spring);
+		});
+		photo.addEventListener('pointerleave', (event) => {
+			if (event.pointerType !== 'mouse') return;
+			setActive(false);
+			if (!reduced) animate(frame, { rotateY: 0, rotateX: 0 }, spring);
+		});
+
+		// Touch: a tap toggles between halftone and colour.
+		photo.addEventListener('click', (event) => {
+			if ((event as PointerEvent).pointerType === 'mouse') return;
+			setActive(!photo.hasAttribute('data-active'));
 		});
 
 		if (!reduced) {
@@ -253,8 +401,8 @@ const icons: Record<string, string> = {
 			const stop = inView(
 				section,
 				() => {
-					animate(photo, { clipPath: ['inset(100% 0 0 0)', 'inset(0% 0 0 0)'] }, { duration: 1.2, ease });
-					animate(photo.querySelector('.shot-mono')!, { scale: [1.15, 1] }, { duration: 1.6, ease });
+					animate(frame, { clipPath: ['inset(100% 0 0 0)', 'inset(0% 0 0 0)'] }, { duration: 1.2, ease });
+					animate(frame.querySelector('.shot-mono')!, { scale: [1.15, 1] }, { duration: 1.6, ease });
 					animate(
 						section.querySelectorAll('[data-about-reveal]'),
 						{ opacity: [0, 1], y: [24, 0] },

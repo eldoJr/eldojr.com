@@ -1,7 +1,7 @@
 export const site = {
 	name: 'Eldo Jr.',
 	title: 'Eldo Jr. | Portfolio',
-	description: 'Personal portfolio of Eldo Jr.',
+	description: 'Eldo Macuácua is a UI/UX designer and iOS, Android, web and app developer who designs and builds digital products end to end.',
 	url: 'https://eldojr.com',
 };
 
@@ -18,7 +18,7 @@ export const navigation = [
 export const hero = {
 	tagline:
 		'I design and develop digital experiences with a focus on craft, motion, and interaction, creating interfaces where every detail is intentional, and intelligence is built in.',
-	meta: ['Full-Stack Developer', 'AI/ML Enthusiast', 'Vadodara, GJ'],
+	meta: ['UI/UX Designer', 'iOS • Android • Web & App Developer', 'Vadodara, GJ'],
 };
 
 export const socials = {
@@ -31,13 +31,13 @@ export const socials = {
 export const services = [
 	{
 		icon: 'design',
-		title: 'Digital design',
-		description: 'Interfaces where layout, hierarchy and motion work together, from first prototype to final polish.',
+		title: 'UI/UX design',
+		description: 'Research, flows and interfaces where layout, hierarchy and motion work together, from first wireframe to final polish.',
 	},
 	{
-		icon: 'code',
-		title: 'Full-stack development',
-		description: 'Clean, fast code that ships the design exactly as intended, across every layer of the stack.',
+		icon: 'devices',
+		title: 'Web & app development',
+		description: 'iOS, Android and web apps built full stack, shipping the design exactly as intended on every screen.',
 	},
 	{
 		icon: 'ai',
@@ -46,13 +46,22 @@ export const services = [
 	},
 ] as const;
 
-export const marqueeWords = ['Interaction', 'Motion', 'Craft', 'Development', 'Intelligence'];
+export const marqueeWords = ['UI/UX Design', 'iOS', 'Android', 'Web', 'Motion', 'Intelligence'];
 
 // From the About section of the previous portfolio.
 export const about = {
+	// Each paragraph is a list of pieces: plain text, or { text, href } for a link.
 	paragraphs: [
-		"I'm Eldo, a full-stack developer from Inhambane, Mozambique, a province known as \u201cTerra de Boa Gente\u201d. I work where creativity meets technology, taking ideas from concept to code with close attention to detail.",
-		"I'm studying Information Technology and Engineering at Parul University in India. Away from the screen you'll find me playing football, reading, at a chess board or at a hackathon.",
+		[
+			"I'm Eldo Ant\u00f3nio Macu\u00e1cua, hailing from Inhambane, a province in Mozambique fondly referred to as the \u201cTerra de Boa Gente\u201d.",
+		],
+		['I work at the intersection of creativity and technology. From concept to code, I bring ideas to life with meticulous attention to detail.'],
+		[
+			"I am currently undertaking my Bachelor's degree in Information Technology and Engineering (2024\u20132028) at ",
+			{ text: 'Parul University', href: 'https://paruluniversity.ac.in/' },
+			', India.',
+		],
+		["Away from the screen you'll find me playing football, reading, at a chess board or at a hackathon."],
 	],
 	facts: [
 		{ icon: 'school', title: 'Parul University', detail: 'B.Tech IT & Engineering, 2024\u20132028', href: 'https://paruluniversity.ac.in/' },
@@ -63,7 +72,7 @@ export const about = {
 } as const;
 
 export const footer = {
-	heading: 'Looking for your next full-stack developer?',
+	heading: 'Looking for your next designer and developer?',
 	subheading: "I'd love to hear what you're building and explore how I could contribute",
 	name: 'Eldo Macuácua',
 	credit: 'Powered by caffeine, curiosity & way too many browser tabs',

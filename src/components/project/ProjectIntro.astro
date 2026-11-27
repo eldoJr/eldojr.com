@@ -110,5 +110,29 @@ const lines = heading.split('\n');
 			border-inline-start: 0;
 			border-block-start: 1px solid var(--color-line);
 		}
+		.col {
+			padding-block: var(--space-12);
+		}
+		.title {
+			padding-block-end: var(--space-8);
+		}
+		/* Long titles such as "Every Opportunity," must fit a phone width in the pixel font. */
+		h1 {
+			font-size: clamp(2.125rem, 1rem + 6.5vw, 3.25rem);
+			overflow-wrap: anywhere;
+		}
+		.lead {
+			font-size: 1.0625rem;
+		}
+		.summary {
+			font-size: 0.875rem;
+		}
+	}
+
+	/* Tablet: slightly smaller title so two lines stay inside the half-width column. */
+	@media (min-width: 48rem) and (max-width: 63.99rem) {
+		h1 {
+			font-size: clamp(2.5rem, 0.5rem + 5vw, 3.5rem);
+		}
 	}
 </style>

@@ -193,14 +193,46 @@ const actions = [
 		}
 	}
 
+	/* Phones: Email takes the full first row, LinkedIn and Resume share the second. */
 	@media (max-width: 47.99rem) {
+		.footer {
+			margin-block-start: var(--space-16);
+		}
+		.cta {
+			padding-block: var(--space-12) var(--space-16);
+		}
+		h2 {
+			font-size: clamp(2rem, 1.25rem + 4vw, 2.75rem);
+		}
+		.sub {
+			margin-block-start: var(--space-4);
+			font-size: 0.9375rem;
+		}
 		.actions {
-			grid-template-columns: 1fr;
-			inline-size: min(100%, 18rem);
+			grid-template-columns: 1fr 1fr;
+			inline-size: 100%;
+			margin-block-start: var(--space-8);
+		}
+		.actions li:first-child {
+			grid-column: 1 / -1;
 		}
 		.actions li + li {
 			border-inline-start: 0;
 			border-block-start: 1px solid var(--color-line);
+		}
+		.actions li:last-child {
+			border-inline-start: 1px solid var(--color-line);
+		}
+		.action {
+			padding-block: var(--space-4);
+			min-block-size: 3rem;
+		}
+		.credit {
+			padding-block: var(--space-6);
+			font-size: 0.8125rem;
+		}
+		.bar {
+			flex-wrap: wrap;
 		}
 	}
 </style>

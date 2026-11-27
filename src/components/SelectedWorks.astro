@@ -30,6 +30,11 @@ const split = (text: string) => {
 								<div>
 									<h4>Links</h4>
 									<ul class="links">
+										<li>
+											<a href={`/projects/${project.slug}`} class="case">
+												Case study <span aria-hidden="true">→</span>
+											</a>
+										</li>
 										{project.links.live && (
 											<li>
 												<a href={project.links.live} target="_blank" rel="noopener noreferrer">
@@ -37,11 +42,6 @@ const split = (text: string) => {
 												</a>
 											</li>
 										)}
-										<li>
-											<a href={project.links.source} target="_blank" rel="noopener noreferrer">
-												Source <span aria-hidden="true">↗</span>
-											</a>
-										</li>
 									</ul>
 								</div>
 							</div>
@@ -236,6 +236,17 @@ const split = (text: string) => {
 	.links a:is(:hover, :focus-visible) {
 		color: var(--color-text);
 	}
+	.links .case {
+		color: var(--color-text);
+		font-weight: 500;
+	}
+	.links .case span {
+		display: inline-block;
+		transition: translate var(--duration-base) var(--ease-out);
+	}
+	.links .case:is(:hover, :focus-visible) span {
+		translate: 0.25rem 0;
+	}
 	.tools {
 		gap: var(--space-3);
 	}
@@ -296,6 +307,9 @@ const split = (text: string) => {
 		transition: scale var(--duration-base) var(--ease-out);
 		/* Scroll timeline that the surface and faces animate against. */
 		view-timeline: --card block;
+		--narrow-x: 13%;
+		--narrow-y: 6%;
+		--narrow-scale: 0.74;
 	}
 	.row[data-holding] .card {
 		scale: 0.97;
@@ -547,16 +561,16 @@ const split = (text: string) => {
 					clip-path: inset(0 0 0 0);
 				}
 				to {
-					clip-path: inset(6% 13% 6% 13%);
+					clip-path: inset(var(--narrow-y) var(--narrow-x) var(--narrow-y) var(--narrow-x));
 				}
 			}
-			/* Same factor as the clip: 100% - 2 x 13% = 74% of the width. */
+			/* --narrow-scale must equal 1 - 2 x --narrow-x, so the words shrink exactly with the surface. */
 			@keyframes follow-surface {
 				from {
 					scale: 1;
 				}
 				to {
-					scale: 0.74;
+					scale: var(--narrow-scale);
 				}
 			}
 			.surface {
@@ -572,24 +586,95 @@ const split = (text: string) => {
 		}
 	}
 
+	/* ---------- Tablet: card on the left, text stacked on the right ---------- */
+	@media (min-width: 48rem) and (max-width: 63.99rem) {
+		.cols {
+			grid-template-columns: 1fr 1fr;
+			grid-template-rows: auto auto;
+		}
+		.col-media {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+			border-inline-start: 0;
+			padding-inline-end: var(--space-8);
+		}
+		.col-info {
+			grid-column: 2;
+			grid-row: 1;
+			padding-inline: var(--space-8) 0;
+			padding-block-end: var(--space-6);
+		}
+		.col-meta {
+			grid-column: 2;
+			grid-row: 2;
+			flex-direction: row;
+			flex-wrap: wrap;
+			justify-content: flex-start;
+			gap: var(--space-8);
+			padding-block-start: var(--space-6);
+			border-block-start: 1px solid var(--color-line);
+			margin-inline-start: var(--space-8);
+			padding-inline: 0;
+		}
+	}
+
+	/* ---------- Phones: card first, then compact text ---------- */
 	@media (max-width: 47.99rem) {
+		.intro {
+			padding-block: var(--space-12) var(--space-8);
+		}
 		.cols {
 			grid-template-columns: 1fr;
 		}
 		.col {
-			padding-block: var(--space-8);
-		}
-		.col-info,
-		.col-meta {
-			padding-inline: 0;
+			gap: var(--space-6);
+			padding-block: 0;
 		}
 		.col-media {
 			order: -1;
-			padding-inline: 0;
+			padding: var(--space-6) 0 var(--space-6);
 			border-inline: 0;
 		}
+		.col-info {
+			padding: 0 0 var(--space-6);
+		}
+		/* Role and tools side by side under the description. */
+		.col-meta {
+			flex-direction: row;
+			flex-wrap: wrap;
+			justify-content: flex-start;
+			gap: var(--space-6) var(--space-12);
+			padding: var(--space-6) 0 var(--space-8);
+			border-block-start: 1px solid var(--color-line);
+		}
+		h3 {
+			font-size: 1.125rem;
+		}
+		.col-info p,
+		.col-meta p,
+		.links {
+			font-size: 0.875rem;
+		}
+		.col-info p {
+			margin-block-start: var(--space-3);
+		}
+		/* Wider, shorter card so a project fits on one screen, and a gentler narrowing on scroll. */
 		.card {
 			max-inline-size: none;
+			aspect-ratio: 1 / 1;
+			--narrow-x: 5%;
+			--narrow-y: 4%;
+			--narrow-scale: 0.9;
+		}
+		.card .face-headline {
+			font-size: clamp(1.75rem, 9.5cqi, 2.5rem);
+		}
+		.tools li {
+			inline-size: 2.25rem;
+		}
+		/* No hover on touch screens, so the tool name tooltip is not used there. */
+		.tools li::after {
+			content: none;
 		}
 		.hold {
 			inset-inline-end: var(--space-3);
@@ -963,5 +1048,14 @@ const split = (text: string) => {
 			setProgress(0);
 		});
 		card.addEventListener('contextmenu', (event) => event.preventDefault());
+
+		// "Case study" link: a plain click (or Enter) opens the project with the same sphere transition.
+		// Modified clicks (new tab, etc.) keep the browser's default.
+		row.querySelector<HTMLAnchorElement>('.case')?.addEventListener('click', (event) => {
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0 || opening) return;
+			event.preventDefault();
+			opening = true;
+			openProject(card, href);
+		});
 	});
 </script>

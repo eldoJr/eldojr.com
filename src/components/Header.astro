@@ -2,9 +2,14 @@
 import NavLink from './NavLink.astro';
 import MenuButton from './MenuButton.astro';
 import ThemeToggle from './ThemeToggle.astro';
-import { navigation, site } from '../data/site';
+import { navigation, site, socials } from '../data/site';
 
 const menuLinks = [{ label: 'Home', href: '/' }, ...navigation];
+const menuSocials = [
+	{ label: 'LinkedIn', href: socials.linkedin.href },
+	{ label: 'GitHub', href: socials.github.href },
+	{ label: 'Email', href: `mailto:${socials.email}` },
+];
 ---
 
 <header>
@@ -22,19 +27,21 @@ const menuLinks = [{ label: 'Home', href: '/' }, ...navigation];
 		</ul>
 	</nav>
 
-	<div class="menu-trigger">
-		<MenuButton target="site-menu" action="toggle" label="Open menu" />
-	</div>
-
-	<div class="theme-trigger">
-		<ThemeToggle />
+	<!-- Theme switch on every screen size; the menu button only on small screens. -->
+	<div class="actions">
+		<div class="theme-trigger">
+			<ThemeToggle />
+		</div>
+		<div class="menu-trigger">
+			<MenuButton target="site-menu" action="toggle" label="Open menu" />
+		</div>
 	</div>
 
 	<nav id="site-menu" class="menu" popover aria-label="Menu">
 		<div class="menu-close">
 			<MenuButton target="site-menu" action="hide" label="Close menu" />
 		</div>
-		<ul>
+		<ul class="menu-links">
 			{
 				menuLinks.map((item, index) => (
 					<li style={`--i: ${index}`}>
@@ -43,12 +50,27 @@ const menuLinks = [{ label: 'Home', href: '/' }, ...navigation];
 							data-nav-link
 							{...('external' in item && item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
 						>
-							{item.label}
+							<span class="menu-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+							<span class="menu-label">{item.label}</span>
+							{'external' in item && item.external && <span class="menu-ext" aria-hidden="true">↗</span>}
 						</a>
 					</li>
 				))
 			}
 		</ul>
+		<div class="menu-foot" style={`--i: ${menuLinks.length + 1}`}>
+			<ul class="menu-socials">
+				{
+					menuSocials.map((item) => (
+						<li>
+							<a href={item.href} {...(item.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+								{item.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
 	</nav>
 </header>
 
@@ -62,6 +84,7 @@ const menuLinks = [{ label: 'Home', href: '/' }, ...navigation];
 
 	/* Fixed bar. Transparent over the top of the page; frosted glass with a hairline once scrolled. */
 	header {
+		--header-pad-top: var(--space-6);
 		position: fixed;
 		inset-inline: 0;
 		inset-block-start: 0;
@@ -80,7 +103,7 @@ const menuLinks = [{ label: 'Home', href: '/' }, ...navigation];
 	@supports (animation-timeline: scroll()) {
 		@keyframes header-glass {
 			from {
-				--header-pad: var(--space-6);
+				--header-pad: var(--header-pad-top);
 				background-color: transparent;
 				border-block-end-color: transparent;
 			}
@@ -108,11 +131,13 @@ const menuLinks = [{ label: 'Home', href: '/' }, ...navigation];
 		padding: 0;
 		list-style: none;
 	}
-	.menu-trigger,
-	.theme-trigger {
+	.actions {
 		grid-column: 3;
 		grid-row: 1;
 		justify-self: end;
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
 	}
 	.menu-close {
 		position: absolute;
@@ -120,12 +145,28 @@ const menuLinks = [{ label: 'Home', href: '/' }, ...navigation];
 		inset-inline-end: var(--page-inset);
 	}
 
-	/* Small screens: the circle button opens the menu. Large screens: it switches the theme. */
+	/* Small screens: a compact bar with two smaller circle buttons (theme, menu); the links move into the menu. */
 	@media (max-width: 47.99rem) {
-		.primary,
-		.theme-trigger {
+		header {
+			--header-height: 4rem;
+			--header-pad-top: var(--space-3);
+			--button-size: 2.75rem;
+			grid-template-columns: 1fr auto;
+		}
+		.primary {
 			display: none;
 		}
+		.actions {
+			grid-column: 2;
+		}
+		.brand {
+			padding-block: var(--space-2);
+			font-size: 1.0625rem;
+		}
+	}
+	/* While the menu is open the page behind it does not scroll. */
+	:global(html:has(#site-menu:popover-open)) {
+		overflow: hidden;
 	}
 	@media (min-width: 48rem) {
 		.menu-trigger,
@@ -162,27 +203,76 @@ const menuLinks = [{ label: 'Home', href: '/' }, ...navigation];
 			opacity: 0;
 		}
 	}
+	.menu:popover-open {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: var(--space-8);
+	}
 	.menu ul {
-		display: grid;
-		align-content: center;
-		min-block-size: 100%;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
-	.menu a {
-		display: inline-block;
-		font-size: var(--text-menu);
+	.menu-links {
+		display: grid;
+		margin-block-start: var(--space-8);
+	}
+	.menu-links li + li {
+		border-block-start: 1px solid var(--color-line);
+	}
+	.menu-links a {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-4);
+		padding-block: var(--space-3);
+		font-size: clamp(2.25rem, 1.25rem + 6vw, 4rem);
 		font-weight: 500;
-		line-height: 1.15;
-		letter-spacing: -0.03em;
+		line-height: 1.1;
+		letter-spacing: -0.035em;
 		text-decoration: none;
 		color: var(--color-text-muted);
 		transition: color var(--duration-fast) ease-out;
 	}
-	.menu a:is(:hover, :focus-visible, [aria-current]) {
+	.menu-links a:is(:hover, :focus-visible, [aria-current]) {
 		color: var(--color-text);
 	}
+	.menu-num {
+		min-inline-size: 2ch;
+		font-size: 0.6875rem;
+		font-weight: 400;
+		letter-spacing: var(--tracking-caps);
+		font-variant-numeric: tabular-nums;
+	}
+	.menu-ext {
+		margin-inline-start: auto;
+		font-size: 0.5em;
+	}
+	.menu-label {
+		transition: translate var(--duration-base) var(--ease-out);
+	}
+	.menu-foot {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: end;
+		gap: var(--space-4);
+		padding-block-start: var(--space-6);
+		border-block-start: 1px solid var(--color-line);
+		font-size: 0.75rem;
+		letter-spacing: var(--tracking-caps);
+		text-transform: uppercase;
+	}
+	.menu-socials {
+		display: flex;
+		gap: var(--space-6);
+	}
+	.menu-socials a {
+		display: inline-block;
+		padding-block: var(--space-2);
+		text-decoration: none;
+	}
+
 
 	@media (prefers-reduced-motion: no-preference) {
 		.menu {
@@ -201,19 +291,23 @@ const menuLinks = [{ label: 'Home', href: '/' }, ...navigation];
 				clip-path: circle(0% at calc(100% - var(--page-inset) - var(--button-size) / 2) calc(var(--header-pad) + var(--header-height) / 2));
 			}
 		}
-		.menu li {
+		.menu-links a:active .menu-label {
+			translate: 0.5rem 0;
+		}
+		.menu-links li,
+		.menu-foot {
 			transition:
 				opacity var(--duration-base) ease-out,
 				translate var(--duration-slow) var(--ease-out);
 			transition-delay: calc(120ms + var(--i) * 70ms);
 		}
-		.menu:not(:popover-open) li {
+		.menu:not(:popover-open) :is(.menu-links li, .menu-foot) {
 			opacity: 0;
 			translate: 0 1.5rem;
 			transition-delay: 0s;
 		}
 		@starting-style {
-			.menu:popover-open li {
+			.menu:popover-open :is(.menu-links li, .menu-foot) {
 				opacity: 0;
 				translate: 0 1.5rem;
 			}

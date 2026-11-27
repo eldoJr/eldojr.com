@@ -79,13 +79,4 @@ export const sideProjects: SideProject[] = [
 		fg: '#ffffff',
 		type: 'sans',
 	},
-	{
-		title: 'Custom Shell',
-		tagline: 'A command line, written in C.',
-		tech: 'C, GCC',
-		href: 'https://github.com/eldoJr/custom_shell-C',
-		bg: '#17181b',
-		fg: '#ffffff',
-		type: 'pixel',
-	},
 ];
