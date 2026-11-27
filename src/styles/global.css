@@ -11,6 +11,11 @@ html {
 	/* Anchor links (#works, #about) land below the fixed header. */
 	scroll-padding-block-start: var(--header-height);
 }
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
 
 body {
 	margin: 0;

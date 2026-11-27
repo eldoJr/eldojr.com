@@ -1,11 +1,11 @@
 ---
-import { socials, footer } from '../data/site';
+import { socials, footer, resumeUrl } from '../data/site';
 
 const year = new Date().getFullYear();
 const actions = [
 	{ label: 'Email', href: `mailto:${socials.email}`, external: false, copy: socials.email },
 	{ label: 'LinkedIn', href: socials.linkedin.href, external: true },
-	{ label: 'Resume', href: '/resume.pdf', external: true },
+	{ label: 'Resume', href: resumeUrl, external: true },
 ];
 ---
 

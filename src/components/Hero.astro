@@ -135,7 +135,7 @@ const nameWords = site.name.split(' ').map((word) => [...word]);
 	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const ease = [0.16, 1, 0.3, 1] as const;
 
-	if (!reduced) {
+	const enter = () => {
 		const words = document.querySelectorAll('[data-tagline] .word-inner');
 		const meta = document.querySelectorAll('[data-meta] li');
 		const chars = document.querySelectorAll<HTMLElement>('[data-name] .char');
@@ -168,5 +168,14 @@ const nameWords = site.name.split(' ').map((word) => [...word]);
 			animate(char, { y: -16 }, { type: 'spring', stiffness: 500, damping: 18 });
 			return () => animate(char, { y: 0 }, { type: 'spring', stiffness: 220, damping: 12 });
 		});
+	};
+
+	// When the intro screen is showing, the hero waits for it to hand over.
+	if (!reduced) {
+		if (document.documentElement.hasAttribute('data-intro')) {
+			window.addEventListener('intro:done', enter, { once: true });
+		} else {
+			enter();
+		}
 	}
 </script>

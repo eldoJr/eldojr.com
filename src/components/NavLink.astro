@@ -2,30 +2,48 @@
 interface Props {
 	href: string;
 	label: string;
+	external?: boolean;
 }
 
-const { href, label } = Astro.props;
-const current = Astro.url.pathname.replace(/\/$/, '') === href;
+const { href, label, external = false } = Astro.props;
 ---
 
-<a {href} aria-current={current ? 'page' : undefined}>
+<a {href} data-nav-link {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
 	<span class="roll" data-label={label}>{label}</span>
+	{external && <span class="sr-only"> (opens in a new tab)</span>}
 </a>
 
 <style>
 	a {
+		position: relative;
 		display: inline-block;
 		overflow: clip;
 		padding-block: 0.15em;
-		font-size: var(--text-sm);
+		font-size: 0.9375rem;
 		color: var(--color-text-muted);
 		text-decoration: none;
 		transition: color var(--duration-fast) ease-out;
 	}
 	a:hover,
 	a:focus-visible,
-	a[aria-current='page'] {
+	a[aria-current] {
 		color: var(--color-text);
+	}
+	/* Underline for the section currently on screen (set by the header's scrollspy). */
+	a::before {
+		content: '';
+		position: absolute;
+		inset-inline: 0;
+		inset-block-end: 0;
+		block-size: 1px;
+		background: currentColor;
+		transform: scaleX(0);
+		transform-origin: right;
+		transition: transform var(--duration-base) var(--ease-out);
+	}
+	a[aria-current]::before {
+		transform: scaleX(1);
+		transform-origin: left;
 	}
 	.roll {
 		display: block;

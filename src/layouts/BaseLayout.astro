@@ -10,9 +10,11 @@ import '../styles/global.css';
 interface Props {
 	title?: string;
 	description?: string;
+	/** Show the "Eldo." intro screen (home page only). */
+	intro?: boolean;
 }
 
-const { title = site.title, description = site.description } = Astro.props;
+const { title = site.title, description = site.description, intro = false } = Astro.props;
 ---
 
 <html lang="en">
@@ -37,6 +39,24 @@ const { title = site.title, description = site.description } = Astro.props;
 				document.documentElement.dataset.theme = 'light';
 			}
 		</script>
+		{
+			intro && (
+				<script is:inline>
+					// Decide before the first paint, so the page never flashes before the intro.
+					// Plays on every load (refresh, logo click), but not for deep links like /#works.
+					if (!location.hash && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+						const root = document.documentElement;
+						root.setAttribute('data-intro', '');
+						// Safety net: never leave the page covered if the intro script fails to load.
+						setTimeout(() => {
+							if (!root.hasAttribute('data-intro')) return;
+							root.removeAttribute('data-intro');
+							window.dispatchEvent(new Event('intro:done'));
+						}, 8000);
+					}
+				</script>
+			)
+		}
 	</head>
 	<body>
 		<Cursor />

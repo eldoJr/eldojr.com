@@ -1,0 +1,253 @@
+---
+// Intro screen: the pixel squares of "Eldo." fly in letter by letter behind a blinking pixel caret,
+// the full stop pulses, then the squares scatter and the screen lifts away to reveal the hero.
+// Plays on every load of the home page (refresh or the logo), except deep links like /#works,
+// and never with reduced motion (see BaseLayout).
+import { introSquares, introSquareSize, introViewBox, introLetterEnds, introWord } from '../data/introGlyphs';
+import { footer } from '../data/site';
+
+const pad = 80;
+const viewBox = `${-pad} ${-pad} ${introViewBox.width + pad * 3} ${introViewBox.height + pad * 2}`;
+---
+
+<div class="intro" data-intro-screen aria-hidden="true">
+	<svg class="word" viewBox={viewBox} data-ends={introLetterEnds.join(',')}>
+		{
+			introSquares.map(([letter, x, y]) => (
+				<rect class="px" data-l={letter} x={x} y={y} width={introSquareSize} height={introSquareSize} />
+			))
+		}
+		<rect class="caret" data-caret x="0" y="0" width={introSquareSize} height={introViewBox.height} />
+	</svg>
+
+	<div class="meta">
+		<span>{footer.name} — Portfolio</span>
+		<span class="count"><span data-intro-count>000</span>%</span>
+	</div>
+	<p class="hint">Click to skip</p>
+</div>
+<p class="sr-only" data-intro-label>{introWord}</p>
+
+<style>
+	.intro {
+		display: none;
+	}
+	:global(html[data-intro]) {
+		overflow: hidden;
+	}
+	/* data-playing keeps the screen up after the page has been handed over, until the curtain has lifted. */
+	:global(html[data-intro]) .intro,
+	.intro[data-playing] {
+		position: fixed;
+		inset: 0;
+		z-index: 2147483600;
+		display: grid;
+		place-items: center;
+		background: var(--color-bg);
+		color: var(--color-text);
+		cursor: pointer;
+	}
+	.word {
+		inline-size: min(78vw, 56rem);
+		overflow: visible;
+	}
+	.px,
+	.caret {
+		fill: currentColor;
+		transform-box: fill-box;
+		transform-origin: center;
+	}
+	/* Hidden until the script has placed every square at its start position (no flash of the final word). */
+	.word:not([data-ready]) {
+		opacity: 0;
+	}
+	.meta {
+		position: absolute;
+		inset-inline: var(--page-inset);
+		inset-block-end: var(--space-6);
+		display: flex;
+		justify-content: space-between;
+		font-size: 0.6875rem;
+		letter-spacing: var(--tracking-caps);
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+	.count {
+		font-variant-numeric: tabular-nums;
+	}
+	.hint {
+		position: absolute;
+		inset-block-start: var(--space-6);
+		margin: 0;
+		font-size: 0.6875rem;
+		letter-spacing: var(--tracking-caps);
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+		opacity: 0;
+		animation: hint 600ms ease-out 1.2s forwards;
+	}
+	@keyframes hint {
+		to {
+			opacity: 1;
+		}
+	}
+</style>
+
+<script>
+	import { animate, createTimeline, stagger, steps, utils } from 'animejs';
+
+	const root = document.documentElement;
+	const screen = document.querySelector<HTMLElement>('[data-intro-screen]');
+	const label = document.querySelector('[data-intro-label]');
+
+	// Without the intro flag (already seen, reduced motion, no JS before paint) nothing runs.
+	if (!screen || !root.hasAttribute('data-intro')) {
+		screen?.remove();
+		label?.remove();
+	} else {
+		const svg = screen.querySelector<SVGSVGElement>('svg')!;
+		const caret = svg.querySelector<SVGRectElement>('[data-caret]')!;
+		const count = screen.querySelector<HTMLElement>('[data-intro-count]')!;
+		const ends = svg.dataset.ends!.split(',').map(Number);
+		const squares = [...svg.querySelectorAll<SVGRectElement>('.px')];
+		const letters = ends.map((_, i) => squares.filter((sq) => sq.dataset.l === String(i)));
+		const period = letters[letters.length - 1];
+
+		// Note: on SVG elements anime.js treats x, y and opacity as SVG attributes, so movement uses
+		// translateX/translateY and the squares' opacity is only ever set by the script (no CSS opacity).
+		screen.setAttribute('data-playing', '');
+		utils.set(squares, { opacity: 0 });
+		svg.setAttribute('data-ready', '');
+
+		let revealed = false;
+		// Hands over to the page: the hero entrance listens for this event.
+		const reveal = () => {
+			if (revealed) return;
+			revealed = true;
+			root.removeAttribute('data-intro');
+			window.dispatchEvent(new Event('intro:done'));
+		};
+		const cleanup = () => {
+			screen.remove();
+			label?.remove();
+		};
+
+		utils.set(caret, { translateX: -70 });
+		const blink = animate(caret, { opacity: [1, 0], duration: 420, loop: true, alternate: true, ease: steps(1) });
+
+		// Counter: follows the typing, but holds at 99% until the page has fully loaded.
+		let loaded = document.readyState === 'complete';
+		let typingDone = false;
+		let typed = 0;
+		const showCount = () => {
+			const value = loaded ? Math.round(typed * 100) : Math.min(99, Math.round(typed * 100));
+			count.textContent = String(value).padStart(3, '0');
+		};
+
+		// Part 1, typing: each letter assembles from scattered, spinning squares; the caret jumps after it.
+		const tl = createTimeline({
+			onUpdate: (self) => {
+				typed = self.progress;
+				showCount();
+			},
+			onComplete: () => {
+				typingDone = true;
+				tryExit();
+			},
+		});
+
+		let t = 250;
+		letters.forEach((group, i) => {
+			tl.add(
+				group,
+				{
+					opacity: { from: 0, to: 1, duration: 300 },
+					translateX: { from: () => utils.random(-260, 260), to: 0 },
+					translateY: { from: () => utils.random(-240, 240), to: 0 },
+					rotate: { from: () => utils.random(-140, 140), to: 0 },
+					scale: { from: 0, to: 1 },
+					duration: 800,
+					ease: 'outExpo',
+					delay: stagger(5, { from: 'random' }),
+				},
+				t,
+			);
+			tl.add(caret, { translateX: ends[i] + 50, duration: 320, ease: 'outQuart' }, t + 180);
+			t += i === letters.length - 2 ? 520 : 400;
+		});
+
+		// The full stop lands with a pulse, the caret fades out.
+		tl.add(period, { scale: [1, 1.7, 1], duration: 560, ease: 'inOutQuad', delay: stagger(25, { from: 'center' }) }, t + 350);
+		tl.call(() => blink.pause(), t + 600);
+		tl.add(caret, { opacity: 0, scaleY: [1, 0], duration: 360, ease: 'inQuart' }, t + 600);
+
+		// Part 2, exit: starts a short beat after both the typing has finished and the page has loaded.
+		const HOLD_AFTER_LOAD = 250;
+		let exiting = false;
+		const tryExit = () => {
+			if (exiting || revealed || !loaded || !typingDone) return;
+			exiting = true;
+			showCount();
+			window.setTimeout(runExit, HOLD_AFTER_LOAD);
+		};
+		if (!loaded) {
+			window.addEventListener(
+				'load',
+				() => {
+					loaded = true;
+					showCount();
+					tryExit();
+				},
+				{ once: true },
+			);
+		}
+
+		// Exit in two clear beats:
+		// 1. the squares drift up and away (ease-in-out, so the movement is visible from start to end);
+		// 2. only when they are nearly gone does the screen lift, and the hero starts as it passes halfway.
+		const SCATTER = 1000; // ms per square
+		const SPREAD = 1.2; // ms between squares, ~380 ms over the whole word
+		const CURTAIN_AT = 1150;
+		const CURTAIN = 1100;
+		const runExit = () => {
+			if (revealed) return;
+			const out = createTimeline();
+			out.add(
+				squares,
+				{
+					translateY: { to: () => utils.random(-420, -140) },
+					translateX: { to: () => utils.random(-140, 140) },
+					rotate: { to: () => utils.random(-160, 160) },
+					scale: { to: 0.3 },
+					opacity: { to: 0, ease: 'inQuad' },
+					duration: SCATTER,
+					ease: 'inOutCubic',
+					delay: stagger(SPREAD, { from: 'center' }),
+				},
+				0,
+			);
+			out.add(
+				screen,
+				{
+					clipPath: ['inset(0% 0% 0% 0% round 0% 0% 0% 0%)', 'inset(0% 0% 100% 0% round 0% 0% 50% 50%)'],
+					duration: CURTAIN,
+					ease: 'inOutQuart',
+				},
+				CURTAIN_AT,
+			);
+			out.call(reveal, CURTAIN_AT + CURTAIN * 0.35);
+			out.call(cleanup, CURTAIN_AT + CURTAIN + 50);
+		};
+
+		// Skip on click or key press: fade out quickly and hand over.
+		const skip = () => {
+			if (revealed) return;
+			tl.pause();
+			blink.pause();
+			reveal();
+			animate(screen, { opacity: 0, duration: 350, ease: 'outQuad', onComplete: cleanup });
+		};
+		screen.addEventListener('click', skip);
+		window.addEventListener('keydown', skip, { once: true });
+	}
+</script>

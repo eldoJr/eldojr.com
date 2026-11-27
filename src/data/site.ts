@@ -5,17 +5,20 @@ export const site = {
 	url: 'https://eldojr.com',
 };
 
+export const resumeUrl = 'https://drive.google.com/file/d/1a8KZS2_ce86hEaxNKv514pJpKOz-0l8D/view';
+
+// Section links point at the home page, so they also work from project pages.
 export const navigation = [
-	{ label: 'About', href: '/about' },
-	{ label: 'Services', href: '/services' },
-	{ label: 'Projects', href: '/projects' },
-	{ label: 'Contact', href: '/contact' },
+	{ label: 'About Me', href: '/#about' },
+	{ label: 'Projects', href: '/#works' },
+	{ label: 'Contact', href: '/#contact' },
+	{ label: 'Resume', href: resumeUrl, external: true },
 ];
 
 export const hero = {
 	tagline:
 		'I design and develop digital experiences with a focus on craft, motion, and interaction, creating interfaces where every detail is intentional, and intelligence is built in.',
-	meta: ['Full-Stack Developer', 'AI/ML Enthusiast', 'Mozambique'],
+	meta: ['Full-Stack Developer', 'AI/ML Enthusiast', 'Vadodara, GJ'],
 };
 
 export const socials = {
@@ -53,7 +56,7 @@ export const about = {
 	],
 	facts: [
 		{ icon: 'school', title: 'Parul University', detail: 'B.Tech IT & Engineering, 2024\u20132028', href: 'https://paruluniversity.ac.in/' },
-		{ icon: 'pin', title: 'Inhambane', detail: 'Mozambique, Terra de Boa Gente' },
+		{ icon: 'pin', title: 'Vadodara, GJ', detail: 'Based in India' },
 		{ icon: 'github', title: 'GitHub', detail: 'Open source, @eldoJr', href: 'https://github.com/eldoJr' },
 		{ icon: 'leetcode', title: 'LeetCode', detail: 'Problem solving, @elldojr', href: 'https://leetcode.com/u/elldojr/' },
 	],
