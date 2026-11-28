@@ -20,8 +20,8 @@ html {
 body {
 	margin: 0;
 	min-block-size: 100svh;
-	/* Lets --page-inset measure the page width with cqi (excludes the scrollbar, unlike vw). */
-	container-type: inline-size;
+	/* No container-type here: it would make body the containing block of every position: fixed
+	   element (header, intro, cursor) in Safari, so they would scroll with the page. */
 	font-family: var(--font-body);
 	font-size: var(--text-md);
 	line-height: var(--leading-body);
@@ -71,6 +71,6 @@ a {
 
 /* Breaks out of the centred layout column to span the full viewport width. */
 .bleed {
-	inline-size: 100cqi;
-	margin-inline: calc(50% - 50cqi);
+	inline-size: var(--page-width);
+	margin-inline: calc(50% - var(--page-width) / 2);
 }

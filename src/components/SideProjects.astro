@@ -161,7 +161,7 @@ const total = sideProjects.length;
 		user-select: none;
 	}
 	.slide {
-		flex: 0 0 clamp(16rem, 27cqi, 25rem);
+		flex: 0 0 clamp(16rem, calc(var(--page-width) * 0.27), 25rem);
 		scroll-snap-align: start;
 	}
 
@@ -304,7 +304,7 @@ const total = sideProjects.length;
 			grid-template-columns: 1fr 1fr;
 		}
 		.slide {
-			flex-basis: 40cqi;
+			flex-basis: calc(var(--page-width) * 0.4);
 		}
 	}
 
@@ -331,7 +331,7 @@ const total = sideProjects.length;
 			gap: var(--space-4);
 		}
 		.slide {
-			flex-basis: 78cqi;
+			flex-basis: calc(var(--page-width) * 0.78);
 		}
 		.poster {
 			padding: var(--space-6) var(--space-4);

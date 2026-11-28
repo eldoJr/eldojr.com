@@ -140,7 +140,7 @@ const words = testimonialsHeading.split(' ');
 	}
 
 	.card {
-		flex: 0 0 clamp(18rem, 32cqi, 28rem);
+		flex: 0 0 clamp(18rem, calc(var(--page-width) * 0.32), 28rem);
 		scroll-snap-align: start;
 		border-inline-end: 1px solid var(--color-line);
 		transition: background-color var(--duration-base) ease-out;
@@ -249,7 +249,7 @@ const words = testimonialsHeading.split(' ');
 	/* Tablet: two cards and a peek of the third. */
 	@media (min-width: 48rem) and (max-width: 63.99rem) {
 		.card {
-			flex-basis: 44cqi;
+			flex-basis: calc(var(--page-width) * 0.44);
 		}
 		figure {
 			padding: var(--space-12) var(--space-8) var(--space-8);
@@ -269,7 +269,7 @@ const words = testimonialsHeading.split(' ');
 			scroll-snap-type: x mandatory;
 		}
 		.card {
-			flex-basis: 85cqi;
+			flex-basis: calc(var(--page-width) * 0.85);
 		}
 		figure {
 			gap: var(--space-8);

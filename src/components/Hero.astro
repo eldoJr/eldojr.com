@@ -127,11 +127,11 @@ const nameWords = site.name.split(' ').map((word) => [...word]);
 	/* ---------- Small screens ---------- */
 	@media (max-width: 47.99rem) {
 		.hero {
-			padding-block: calc(var(--header-height) + var(--space-8)) var(--space-8);
+			padding-block: calc(var(--header-height) + var(--space-8)) var(--space-6);
 		}
 		.tagline {
 			max-inline-size: none;
-			font-size: 1.1875rem;
+			font-size: 1.0625rem;
 			line-height: 1.55;
 		}
 		/* Meta becomes a short stacked list on the left, with the LinkedIn icon on the same row at the right. */
@@ -141,7 +141,10 @@ const nameWords = site.name.split(' ').map((word) => [...word]);
 			align-self: end;
 			gap: var(--space-2);
 			margin-block-end: var(--space-6);
+			/* Room on the right for the LinkedIn icon that shares this row. */
+			padding-inline-end: 3rem;
 			font-size: 0.6875rem;
+			line-height: 1.4;
 		}
 		.meta li + li::before {
 			content: none;

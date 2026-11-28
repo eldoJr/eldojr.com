@@ -24,7 +24,7 @@ const viewBox = `${-pad} ${-pad} ${introViewBox.width + pad * 3} ${introViewBox.
 		<span>{footer.name} — Portfolio</span>
 		<span class="count"><span data-intro-count>000</span>%</span>
 	</div>
-	<p class="hint">Click to skip</p>
+	<p class="hint"><span class="hint-mouse">Click to skip</span><span class="hint-touch">Tap to skip</span></p>
 </div>
 <p class="sr-only" data-intro-label>{introWord}</p>
 
@@ -85,6 +85,21 @@ const viewBox = `${-pad} ${-pad} ${introViewBox.width + pad * 3} ${introViewBox.
 		color: var(--color-text-muted);
 		opacity: 0;
 		animation: hint 600ms ease-out 1.2s forwards;
+	}
+	.hint-touch {
+		display: none;
+	}
+	@media (hover: none) {
+		.hint-mouse {
+			display: none;
+		}
+		.hint-touch {
+			display: inline;
+		}
+		/* Larger word on phones. */
+		.word {
+			inline-size: 86vw;
+		}
 	}
 	@keyframes hint {
 		to {

@@ -65,5 +65,14 @@ const { title = site.title, description = site.description, intro = false } = As
 			<slot />
 		</main>
 		<Footer />
+		<script is:inline>
+			// Scrollbar width, so full-width bands and the page column ignore it (0 with overlay scrollbars).
+			(() => {
+				const root = document.documentElement;
+				const measure = () => root.style.setProperty('--scrollbar', `${Math.max(0, innerWidth - root.clientWidth)}px`);
+				measure();
+				addEventListener('resize', measure);
+			})();
+		</script>
 	</body>
 </html>

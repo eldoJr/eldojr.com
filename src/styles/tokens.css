@@ -37,9 +37,11 @@
 	--page-gutter: clamp(1.25rem, 0.5rem + 2.5vw, 2.25rem);
 	--header-height: 4.75rem;
 	--layout-max: 90rem;
-	/* Horizontal inset that keeps content inside --layout-max. Measured against the page width
-	   (body is a size container), so it is correct at any nesting depth, including full-bleed bands. */
-	--page-inset: max(var(--page-gutter), calc((100cqi - var(--layout-max)) / 2));
+	/* Page width without the scrollbar. --scrollbar is measured by a script in BaseLayout (0 on phones
+	   and with overlay scrollbars). Using the viewport keeps the value the same at any nesting depth. */
+	--page-width: calc(100vw - var(--scrollbar, 0px));
+	/* Horizontal inset that keeps content inside --layout-max, including inside full-bleed bands. */
+	--page-inset: max(var(--page-gutter), calc((var(--page-width) - var(--layout-max)) / 2));
 
 	/* Shape */
 	--radius-full: 999px;
@@ -72,4 +74,12 @@
 	--color-surface: #1b1b1b;
 	--color-line: #232323;
 	--header-glass: rgb(12 12 12 / 0.68);
+}
+
+/* Phones: compact header and smaller circle buttons, shared by every component that lines up with them. */
+@media (max-width: 47.99rem) {
+	:root {
+		--header-height: 4rem;
+		--button-size: 2.75rem;
+	}
 }
